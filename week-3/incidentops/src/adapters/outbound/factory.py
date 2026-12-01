@@ -26,17 +26,26 @@ def create_repository(database_url: Optional[str] = None) -> IncidentRepositoryP
 def create_incident_service(database_url: Optional[str] = None) -> IncidentService:
     """Raíz de composición única para todos los adaptadores primarios (REST, CLI y MCP).
 
-    - PostgreSQL + `GEMINI_API_KEY` → repositorio PostgreSQL + `PgVectorIncidentSemanticStore`
-      + `LangGraphDuplicateDetector` (respaldo heurístico interno).
-    - SQLite o sin clave → `HeuristicDuplicateDetector` (comportamiento de la Semana 2).
+    Con `GEMINI_API_KEY`:
+    - triaje: `LangGraphTriageAgent` (respaldo `RuleBasedTriageClassifier`), ADR-005;
+    - con PostgreSQL además: `PgVectorIncidentSemanticStore` (historial del agente e índice) y
+      `LangGraphDuplicateDetector`.
+    Sin clave: triaje por reglas marcado `heuristic_fallback` y duplicados heurísticos.
     Sin argumento lee `DATABASE_URL` del entorno. Los SDKs de IA se importan solo si se usan.
     """
     from src.adapters.outbound.langgraph_duplicate_detector import HeuristicDuplicateDetector
+    from src.adapters.outbound.langgraph_triage_agent import RuleBasedTriageClassifier
 
     url = database_url if database_url is not None else os.getenv("DATABASE_URL")
     repository = create_repository(url)
     heuristic = HeuristicDuplicateDetector(repository)
-    if isinstance(repository, PostgresIncidentRepository) and os.getenv("GEMINI_API_KEY", "").strip():
+    rule_based = RuleBasedTriageClassifier(strategy="heuristic_fallback")
+    if not os.getenv("GEMINI_API_KEY", "").strip():
+        return IncidentService(repository, duplicate_detector=heuristic, triage_classifier=rule_based)
+
+    from src.adapters.outbound.langgraph_triage_agent import LangGraphTriageAgent
+
+    if isinstance(repository, PostgresIncidentRepository):
         from src.adapters.outbound.langgraph_duplicate_detector import LangGraphDuplicateDetector
         from src.adapters.outbound.pgvector_semantic_store import PgVectorIncidentSemanticStore
 
@@ -45,5 +54,10 @@ def create_incident_service(database_url: Optional[str] = None) -> IncidentServi
             repository,
             semantic_store=store,
             duplicate_detector=LangGraphDuplicateDetector(store, heuristic),
+            triage_classifier=LangGraphTriageAgent(store, rule_based, repository),
         )
-    return IncidentService(repository, duplicate_detector=heuristic)
+    return IncidentService(
+        repository,
+        duplicate_detector=heuristic,
+        triage_classifier=LangGraphTriageAgent(None, rule_based, repository),
+    )

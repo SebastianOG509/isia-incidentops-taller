@@ -9,6 +9,12 @@ from src.adapters.outbound.factory import create_repository
 from src.application.services import IncidentService
 
 
+@pytest.fixture(autouse=True)
+def offline_environment(monkeypatch):
+    """Pruebas 100 % offline: aunque la terminal tenga cargado .env, nunca se llama a Gemini."""
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+
+
 @pytest.fixture
 def service() -> IncidentService:
     """Servicio sobre SQLite `:memory:` nuevo en cada prueba."""

@@ -11,6 +11,7 @@ from src.domain.models import (
     Incident,
     IncidentStatus,
     SimilarIncidentMatch,
+    TriageResult,
 )
 
 
@@ -71,4 +72,13 @@ class DuplicateDetectorPort(Protocol):
         self, incident_id: str, title: str, raw_text: str, duplicate_group_key: str
     ) -> DuplicateDetectionResult:
         """Decide si el incidente duplica a otros abiertos y cuáles."""
+        ...
+
+
+@runtime_checkable
+class TriageClassifierPort(Protocol):
+    """Clasificador de triaje (motor de reglas o agente con IA con respaldo determinista)."""
+
+    def classify(self, incident_id: str, raw_text: str) -> TriageResult:
+        """Devuelve severidad, componente, equipo, clave, estrategia e incidentes de referencia."""
         ...

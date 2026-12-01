@@ -14,6 +14,7 @@ from src.application.ports import (
     DuplicateDetectorPort,
     IncidentRepositoryPort,
     IncidentSemanticSearchPort,
+    TriageClassifierPort,
 )
 from src.domain.models import (
     INCIDENT_STATUSES,
@@ -82,17 +83,25 @@ class IncidentService:
         repository: IncidentRepositoryPort,
         semantic_store: Optional[IncidentSemanticSearchPort] = None,
         duplicate_detector: Optional[DuplicateDetectorPort] = None,
+        triage_classifier: Optional[TriageClassifierPort] = None,
     ) -> None:
         self.repository = repository
         self.semantic_store = semantic_store
         self.duplicate_detector = duplicate_detector
+        self.triage_classifier = triage_classifier
+
+    def _classify(self, incident_id: str, raw_text: str) -> TriageResult:
+        """Clasificador inyectado (ADR-005) o, si no hay, el motor determinista del dominio."""
+        if self.triage_classifier is not None:
+            return self.triage_classifier.classify(incident_id, raw_text)
+        return classify_incident_report(incident_id, raw_text)
 
     # --- Hito 001 -----------------------------------------------------------------
     def triage_incident(self, incident_id: str, raw_text: str) -> TriageResult:
         """Clasifica un reporte sin persistirlo."""
         clean_id = _require_text(incident_id, "incident_id")
         clean_text = _require_text(raw_text, "raw_text")
-        return classify_incident_report(clean_id, clean_text)
+        return self._classify(clean_id, clean_text)
 
     # --- Hito 002 -----------------------------------------------------------------
     def get_active_incidents_summary(
@@ -138,7 +147,7 @@ class IncidentService:
         if self.repository.get_incident(clean_id) is not None:
             raise IncidentAlreadyExistsError(f"El incidente {clean_id} ya existe.")
 
-        triage = classify_incident_report(clean_id, clean_text)
+        triage = self._classify(clean_id, clean_text)
         incident = Incident(
             incident_id=clean_id,
             title=clean_title,

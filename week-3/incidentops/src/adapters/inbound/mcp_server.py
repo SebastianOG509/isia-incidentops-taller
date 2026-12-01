@@ -85,6 +85,13 @@ def triage_incident(incident_id: str, raw_text: str) -> dict:
     reporte, o probar cómo se clasificaría un texto, sin registrarlo. Para registrar el incidente
     de forma persistente usa `create_incident`.
 
+    Cómo clasifica (ADR-005): si el servidor tiene GEMINI_API_KEY, un agente LangGraph primero
+    consulta su MEMORIA SEMÁNTICA (hasta 3 incidentes registrados parecidos, abiertos o resueltos,
+    con similitud >= 0.45 en pgvector) como contexto, y luego razona con Gemini por impacto real
+    (entiende reportes parafraseados sin palabras clave). Si el modelo falla, agota el tiempo, no
+    hay clave o responde valores inválidos, se usa AUTOMÁTICAMENTE el motor de reglas determinista:
+    la herramienta nunca deja de responder.
+
     Args:
         incident_id: Identificador del reporte (p. ej. "INC-1001"). Obligatorio, no vacío.
         raw_text: Texto libre del reporte tal como lo escribió el usuario. Obligatorio, no vacío.
@@ -94,14 +101,22 @@ def triage_incident(incident_id: str, raw_text: str) -> dict:
         Diccionario JSON con:
         - incident_id (str)
         - severity (str): "P0" | "P1" | "P2" | "P3" (P0 = caída crítica / exposición de datos).
-        - component (str): componente afectado (p. ej. "payments-gateway", "auth-identity").
+        - component (str): uno de payments-gateway, auth-identity, database-cluster,
+          reporting-api, frontend-ui, infra-certificates.
         - recommended_team (str): "Backend-Core" | "Platform-SRE" | "Data-DBA" | "Security-IAM".
         - duplicate_group_key (str): clave "componente:síntoma" usada para detectar duplicados.
-        - rationale (str): regla aplicada y justificación.
-        - consistency_ratio (float): 1.0 si alguna regla coincidió, 0.0 si se usó la regla genérica.
+        - rationale (str): justificación (prefijo "[langgraph_agent]" o el nombre de la regla
+          aplicada, p. ej. "[payments-total-outage]").
+        - consistency_ratio (float): 1.0 si hubo clasificación concreta, 0.0 si se usó la genérica.
+        - strategy (str): "langgraph_agent" (clasificó el agente), "heuristic_fallback" (motor de
+          reglas por falta de clave o fallo del agente) o "heuristic" (servidor sin clasificador).
+        - similar_incident_ids (list[str]): hasta 3 IDs del historial usados como referencia
+          (también se informan en respaldo si la búsqueda funcionó; vacía si no hubo o falló).
 
     Errors:
-        - "422 ValidationError" si incident_id o raw_text están vacíos o solo contienen espacios.
+        - "422 ValidationError" si incident_id o raw_text están vacíos o solo contienen espacios
+          (se rechaza antes de invocar al agente).
+        - Los fallos del servicio de IA NO son errores: se degradan a strategy "heuristic_fallback".
     """
     try:
         result = get_service().triage_incident(incident_id, raw_text)

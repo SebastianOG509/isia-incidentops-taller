@@ -39,6 +39,8 @@ def registration_to_dict(registration: IncidentRegistration) -> dict:
         "recommended_team": triage.recommended_team,
         "duplicate_group_key": triage.duplicate_group_key,
         "rationale": triage.rationale,
+        "triage_strategy": triage.strategy,
+        "similar_incident_ids": list(triage.similar_incident_ids),
         "is_duplicate": registration.is_duplicate,
         "duplicate_of": list(registration.duplicate_of),
         "duplicate_strategy": registration.duplicate_strategy,
@@ -56,7 +58,9 @@ def health_to_dict(healthy: bool) -> dict:
 
 
 def triage_to_dict(result: TriageResult) -> dict:
-    return asdict(result)
+    payload = asdict(result)
+    payload["similar_incident_ids"] = list(result.similar_incident_ids)
+    return payload
 
 
 def similar_to_dict(matches: list[SimilarIncidentMatch]) -> dict:

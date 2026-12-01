@@ -9,7 +9,7 @@ las reglas innegociables viven en `docs/constitution.md` y las decisiones en `do
 data/sample_incidents.json        10 reportes de referencia (INC-1001..INC-1010)
 docs/ROADMAP.md                   Hitos de producto H001–H004
 docs/constitution.md              Constitución del proyecto
-docs/adr/                         ADRs (000-template MADR estricto, 001-004)
+docs/adr/                         ADRs (000-template MADR estricto, 001-005)
 specs/                            Especificaciones BDD (001 manual; 002+ generadas con Spec Kit)
 .specify/memory/constitution.md   Constitución oficial de Spec Kit (manda sobre docs/constitution.md)
 .opencode/commands/               Comandos /speckit.*
@@ -18,7 +18,8 @@ src/domain/                       Núcleo puro: models.py, triage_rules.py, sla_
 src/application/                  ports.py (IncidentRepositoryPort) y services.py (IncidentService)
 src/adapters/inbound/             api/ (FastAPI), cli.py (Typer), mcp_server.py (MCP stdio), presenters.py
 src/adapters/outbound/            sqlite/postgres repositories, pgvector_semantic_store.py,
-                                  langgraph_duplicate_detector.py, factory.py (create_incident_service)
+                                  langgraph_duplicate_detector.py, langgraph_triage_agent.py,
+                                  factory.py (create_incident_service: única raíz de composición)
 Dockerfile, .dockerignore, docker-compose.yml   Runtime (api + db pgvector/pgvector:pg16)
 opencode.json, .mcp.json          Registro del servidor MCP incidentops (OpenCode / Claude Code)
 .env.example                      Plantilla de variables (copiar a .env; .env nunca se versiona)
@@ -62,3 +63,6 @@ para que la CLI conserve datos entre invocaciones). Las horas con zona se normal
 `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_EMBEDDING_MODEL`: con PostgreSQL + clave se activan pgvector y el agente
 LangGraph de duplicados; sin clave o con SQLite se usa la heurística. `DB_HOST_PORT` cambia el puerto publicado de `db`.
 Regla MCP: el servidor usa stdio; nunca escribir en stdout (logs a `sys.stderr`).
+Triaje (ADR-005): con `GEMINI_API_KEY` clasifica `LangGraphTriageAgent` (`strategy="langgraph_agent"`) y degrada al
+motor de reglas (`"heuristic_fallback"`); sin clave siempre `"heuristic_fallback"`. Las pruebas borran `GEMINI_API_KEY`
+(fixture autouse) y nunca llaman a la red.

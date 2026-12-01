@@ -2,11 +2,14 @@
 
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Literal, Optional
+from typing import Literal, Optional, get_args
 
 SeverityLevel = Literal["P0", "P1", "P2", "P3"]
 IncidentStatus = Literal["OPEN", "IN_PROGRESS", "ESCALATION_REQUIRED", "RESOLVED"]
 TeamName = Literal["Backend-Core", "Platform-SRE", "Data-DBA", "Security-IAM"]
+
+SEVERITIES: tuple[str, ...] = get_args(SeverityLevel)
+TEAMS: tuple[str, ...] = get_args(TeamName)
 
 INCIDENT_STATUSES: tuple[str, ...] = ("OPEN", "IN_PROGRESS", "ESCALATION_REQUIRED", "RESOLVED")
 # Estados "abiertos" para la detección de duplicados (Hito 003).
@@ -62,6 +65,9 @@ class TriageResult:
     duplicate_group_key: str
     rationale: str
     consistency_ratio: float = 1.0
+    # Semana 3 (ADR-005): qué clasificador produjo el resultado e incidentes usados como referencia.
+    strategy: str = "heuristic"
+    similar_incident_ids: tuple[str, ...] = ()
 
 
 # --- Semana 3: búsqueda semántica y detección de duplicados --------------------------

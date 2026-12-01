@@ -1,6 +1,5 @@
 """Adaptador primario REST (FastAPI). Solo traduce HTTP <-> IncidentService."""
 
-from dataclasses import asdict
 from datetime import datetime
 from typing import Optional
 
@@ -20,6 +19,7 @@ from src.adapters.inbound.presenters import (
     registration_to_dict,
     sla_to_dict,
     summary_to_dict,
+    triage_to_dict,
 )
 from src.adapters.outbound.factory import create_incident_service
 from src.application.services import (
@@ -44,7 +44,7 @@ def create_app(service: Optional[IncidentService] = None) -> FastAPI:
             result = service.triage_incident(request.incident_id, request.raw_text)
         except ValidationError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
-        return TriageResponse(**asdict(result))
+        return TriageResponse(**triage_to_dict(result))
 
     @app.get("/api/v1/incidents/summary", response_model=ActiveIncidentsSummaryResponse)
     def summary(

@@ -27,6 +27,8 @@ class TriageResponse(BaseModel):
     duplicate_group_key: str
     rationale: str
     consistency_ratio: float
+    strategy: str = "heuristic"
+    similar_incident_ids: list[str] = []
 
 
 class ActiveIncidentItem(BaseModel):
@@ -75,6 +77,8 @@ class IncidentCreatedResponse(BaseModel):
     recommended_team: str
     duplicate_group_key: str
     rationale: str
+    triage_strategy: str = "heuristic"
+    similar_incident_ids: list[str] = []
     is_duplicate: bool
     duplicate_of: list[str]
     duplicate_strategy: str = "heuristic"

@@ -13,7 +13,7 @@ import unicodedata
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal
+from typing import Literal, get_args
 
 from src.domain.models import SeverityLevel, TeamName, TriageResult
 
@@ -28,6 +28,7 @@ ComponentName = Literal[
     "frontend-ui",
     "infra-certificates",
 ]
+COMPONENTS: tuple[str, ...] = get_args(ComponentName)
 
 SignalGroup = tuple[str, ...]
 
