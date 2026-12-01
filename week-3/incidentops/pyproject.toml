@@ -6,7 +6,10 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "fastapi>=0.162.5",
+    "langchain-google-genai>=4.4.3",
+    "langgraph>=1.2.25",
     "mcp[cli]>=2.3.0",
+    "pgvector>=0.5.1",
     "psycopg[binary]>=3.3.9",
     "pydantic>=2.14.4",
     "typer>=0.29.1",
@@ -27,6 +30,10 @@ dev = [
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+filterwarnings = [
+    "ignore::DeprecationWarning:langsmith.*",
+    "ignore::DeprecationWarning:fastapi.testclient",
+]
 
 [tool.ruff]
 line-length = 100

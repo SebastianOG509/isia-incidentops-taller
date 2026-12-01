@@ -22,6 +22,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from src.adapters.inbound.presenters import (
     health_to_dict,
     registration_to_dict,
+    similar_to_dict,
     sla_to_dict,
     summary_to_dict,
     triage_to_dict,
@@ -31,6 +32,7 @@ from src.application.services import (
     IncidentAlreadyExistsError,
     IncidentNotFoundError,
     IncidentService,
+    SemanticSearchUnavailableError,
     ValidationError,
 )
 
@@ -234,6 +236,42 @@ def check_health() -> dict:
         Ninguno: los fallos de conectividad se devuelven como status "error".
     """
     return health_to_dict(get_service().check_health())
+
+
+@mcp.tool()
+def search_similar_incidents(query: str, limit: int = 5, only_open: bool = True) -> dict:
+    """Busca incidentes registrados SEMÁNTICAMENTE similares a un texto libre (solo consulta).
+
+    Úsala para encontrar incidentes relacionados aunque usen palabras distintas (p. ej. "no pasan
+    los pagos con tarjeta" encuentra "HTTP 502 en la pasarela de pagos"). Calcula el embedding
+    del texto con gemini-embedding-001 (768 dimensiones) y ordena por similitud coseno en
+    pgvector (1 = idéntico; se descartan resultados con similitud < 0.45). No modifica estado.
+    Alta similitud NO implica duplicado: dos fallas distintas del mismo componente pueden ser
+    muy similares; para decidir duplicados usa la respuesta de `create_incident`.
+
+    Args:
+        query: Texto libre a buscar. Obligatorio, no vacío.
+        limit: Número máximo de resultados (entero > 0). Por defecto 5.
+        only_open: Si es True (por defecto) solo devuelve incidentes OPEN, IN_PROGRESS o
+            ESCALATION_REQUIRED; si es False incluye también los RESOLVED (historial completo).
+
+    Returns:
+        {"total": int, "results": [ {incident_id, title, component, status,
+        similarity_score (float 0–1, mayor = más parecido), snippet (primeros 160 caracteres
+        del reporte)} ]} ordenado de mayor a menor similitud. Lista vacía si nada supera el umbral.
+
+    Errors:
+        - "422 ValidationError" si query está vacío o limit <= 0.
+        - "503 SemanticSearchUnavailable" si el índice vectorial no está configurado (DATABASE_URL
+          no es PostgreSQL con pgvector o falta GEMINI_API_KEY) o no responde (red/cuota).
+    """
+    try:
+        matches = get_service().search_similar_incidents(query, limit=limit, only_open=only_open)
+    except ValidationError as exc:
+        raise ToolError(f"422 ValidationError: {exc}") from exc
+    except SemanticSearchUnavailableError as exc:
+        raise ToolError(f"503 SemanticSearchUnavailable: {exc}") from exc
+    return similar_to_dict(matches)
 
 
 if __name__ == "__main__":

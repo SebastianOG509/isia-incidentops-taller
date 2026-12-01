@@ -3,7 +3,7 @@
 from dataclasses import asdict
 
 from src.application.services import ActiveIncidentsSummary, IncidentRegistration
-from src.domain.models import SLAEvaluation, TriageResult
+from src.domain.models import SimilarIncidentMatch, SLAEvaluation, TriageResult
 
 
 def summary_to_dict(summary: ActiveIncidentsSummary) -> dict:
@@ -41,6 +41,7 @@ def registration_to_dict(registration: IncidentRegistration) -> dict:
         "rationale": triage.rationale,
         "is_duplicate": registration.is_duplicate,
         "duplicate_of": list(registration.duplicate_of),
+        "duplicate_strategy": registration.duplicate_strategy,
     }
 
 
@@ -56,3 +57,7 @@ def health_to_dict(healthy: bool) -> dict:
 
 def triage_to_dict(result: TriageResult) -> dict:
     return asdict(result)
+
+
+def similar_to_dict(matches: list[SimilarIncidentMatch]) -> dict:
+    return {"total": len(matches), "results": [asdict(match) for match in matches]}

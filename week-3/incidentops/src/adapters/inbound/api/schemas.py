@@ -77,6 +77,7 @@ class IncidentCreatedResponse(BaseModel):
     rationale: str
     is_duplicate: bool
     duplicate_of: list[str]
+    duplicate_strategy: str = "heuristic"
 
 
 class SLAEvaluationResponse(BaseModel):

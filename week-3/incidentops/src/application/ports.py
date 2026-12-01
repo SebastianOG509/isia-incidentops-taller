@@ -6,7 +6,12 @@ sin heredar de ellos.
 
 from typing import Optional, Protocol, runtime_checkable
 
-from src.domain.models import Incident
+from src.domain.models import (
+    DuplicateDetectionResult,
+    Incident,
+    IncidentStatus,
+    SimilarIncidentMatch,
+)
 
 
 @runtime_checkable
@@ -33,4 +38,37 @@ class IncidentRepositoryPort(Protocol):
 
     def check_health(self) -> bool:
         """Ejecuta una consulta real (`SELECT 1`); `False` ante cualquier fallo de conectividad."""
+        ...
+
+
+@runtime_checkable
+class IncidentSemanticSearchPort(Protocol):
+    """Índice semántico de incidentes (embeddings + similitud coseno)."""
+
+    def index_incident(
+        self, incident_id: str, title: str, raw_text: str, component: str, status: IncidentStatus
+    ) -> None:
+        """Calcula el embedding del incidente y lo inserta o actualiza en el índice."""
+        ...
+
+    def search_similar(
+        self,
+        query_text: str,
+        limit: int = 5,
+        only_open: bool = True,
+        exclude_incident_id: Optional[str] = None,
+        min_similarity: float = 0.45,
+    ) -> list[SimilarIncidentMatch]:
+        """Incidentes más similares al texto, ordenados por similitud descendente."""
+        ...
+
+
+@runtime_checkable
+class DuplicateDetectorPort(Protocol):
+    """Estrategia de detección de duplicados abiertos para un incidente nuevo."""
+
+    def detect_open_duplicates(
+        self, incident_id: str, title: str, raw_text: str, duplicate_group_key: str
+    ) -> DuplicateDetectionResult:
+        """Decide si el incidente duplica a otros abiertos y cuáles."""
         ...

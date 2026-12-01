@@ -62,3 +62,27 @@ class TriageResult:
     duplicate_group_key: str
     rationale: str
     consistency_ratio: float = 1.0
+
+
+# --- Semana 3: búsqueda semántica y detección de duplicados --------------------------
+@dataclass(frozen=True)
+class SimilarIncidentMatch:
+    """Incidente recuperado por similitud semántica (coseno) frente a un texto de consulta."""
+
+    incident_id: str
+    title: str
+    component: str
+    status: IncidentStatus
+    similarity_score: float
+    snippet: str
+
+
+@dataclass(frozen=True)
+class DuplicateDetectionResult:
+    """Decisión de duplicado abierto y la estrategia que la produjo."""
+
+    is_duplicate: bool
+    duplicate_of: list[str]
+    strategy: str
+    rationale: str
+    candidate_ids: list[str]

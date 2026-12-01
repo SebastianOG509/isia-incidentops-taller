@@ -145,7 +145,7 @@ def test_bdd_escenario_4_estructura_de_archivos_docker():
     for excluded in (".venv/", "__pycache__", "*.db", ".git/"):
         assert excluded in dockerignore
     for expected in (
-        "db:", "image: postgres:16-alpine", "pgdata:/var/lib/postgresql/data", "pg_isready",
+        "db:", "image: pgvector/pgvector:pg16", "pgdata:/var/lib/postgresql/data", "pg_isready",
         "api:", "DATABASE_URL: postgresql://incidentops:incidentops@db:5432/incidentops",
         "condition: service_healthy", "http://localhost:8000/health",
     ):

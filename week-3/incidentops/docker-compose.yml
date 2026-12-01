@@ -1,8 +1,11 @@
 # Topología de runtime de IncidentOps (ADR-004): api + db en 2 contenedores.
+# Semana 3: db con extensión pgvector; las variables GEMINI_* se leen de .env (ignorado por git).
 # Credenciales de ejemplo solo para entorno local; en producción se inyectan desde fuera del repo.
 services:
   db:
-    image: postgres:16-alpine
+    image: pgvector/pgvector:pg16
+    ports:
+      - "${DB_HOST_PORT:-5432}:5432"
     environment:
       POSTGRES_USER: incidentops
       POSTGRES_PASSWORD: incidentops
@@ -20,6 +23,9 @@ services:
     build: .
     environment:
       DATABASE_URL: postgresql://incidentops:incidentops@db:5432/incidentops
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      GEMINI_EMBEDDING_MODEL: ${GEMINI_EMBEDDING_MODEL:-gemini-embedding-001}
     ports:
       - "8000:8000"
     depends_on:

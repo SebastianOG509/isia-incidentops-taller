@@ -26,7 +26,24 @@ def create_repository(database_url: Optional[str] = None) -> IncidentRepositoryP
 def create_incident_service(database_url: Optional[str] = None) -> IncidentService:
     """Raíz de composición única para todos los adaptadores primarios (REST, CLI y MCP).
 
-    Sin argumento lee `DATABASE_URL` del entorno.
+    - PostgreSQL + `GEMINI_API_KEY` → repositorio PostgreSQL + `PgVectorIncidentSemanticStore`
+      + `LangGraphDuplicateDetector` (respaldo heurístico interno).
+    - SQLite o sin clave → `HeuristicDuplicateDetector` (comportamiento de la Semana 2).
+    Sin argumento lee `DATABASE_URL` del entorno. Los SDKs de IA se importan solo si se usan.
     """
+    from src.adapters.outbound.langgraph_duplicate_detector import HeuristicDuplicateDetector
+
     url = database_url if database_url is not None else os.getenv("DATABASE_URL")
-    return IncidentService(create_repository(url))
+    repository = create_repository(url)
+    heuristic = HeuristicDuplicateDetector(repository)
+    if isinstance(repository, PostgresIncidentRepository) and os.getenv("GEMINI_API_KEY", "").strip():
+        from src.adapters.outbound.langgraph_duplicate_detector import LangGraphDuplicateDetector
+        from src.adapters.outbound.pgvector_semantic_store import PgVectorIncidentSemanticStore
+
+        store = PgVectorIncidentSemanticStore(repository.database_url)
+        return IncidentService(
+            repository,
+            semantic_store=store,
+            duplicate_detector=LangGraphDuplicateDetector(store, heuristic),
+        )
+    return IncidentService(repository, duplicate_detector=heuristic)
