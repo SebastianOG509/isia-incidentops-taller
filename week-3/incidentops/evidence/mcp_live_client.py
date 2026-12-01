@@ -60,7 +60,27 @@ async def bloque_2_4(session: ClientSession) -> None:
     await call(session, "search_similar_incidents", {"query": "no pasan los pagos con tarjeta en checkout"})
 
 
-SCENARIOS = {"bloque_1_3": bloque_1_3, "bloque_2_4": bloque_2_4}
+async def reto_3(session: ClientSession) -> None:
+    """Taller S3, Reto 3: casos 1-5 (el 6 se ejecuta por CLI sin GEMINI_API_KEY)."""
+    await call(session, "check_health", {})
+    await call(session, "create_incident", {  # Caso 1
+        "incident_id": "INC-T301", "title": "Caída del gateway de pagos (502)",
+        "raw_text": "URGENTE: El gateway de pagos devuelve HTTP 502 Bad Gateway en todas las transacciones con tarjeta."})
+    await call(session, "create_incident", {  # Caso 2
+        "incident_id": "INC-T302", "title": "Checkout sin poder finalizar compras",
+        "raw_text": "Los usuarios no logran finalizar compras con tarjeta en el checkout de la tienda web; toda la facturación está caída desde hace 15 minutos."})
+    await call(session, "triage_incident", {  # Caso 3
+        "incident_id": "INC-T303",
+        "raw_text": "Mi usuario personal quedó bloqueado tras 3 intentos fallidos y necesito entrar hoy mismo para descargar mi certificado."})
+    await call(session, "triage_incident", {  # Caso 4
+        "incident_id": "INC-T304",
+        "raw_text": "Al cambiar el parámetro tenant_id en el endpoint de facturas PDF se muestran documentos financieros de otras empresas."})
+    await call(session, "triage_incident", {  # Caso 5
+        "incident_id": "INC-T305",
+        "raw_text": "Sigue fallando el cobro en carrito para clientes retail, mismo síntoma en checkout."})
+
+
+SCENARIOS = {"bloque_1_3": bloque_1_3, "bloque_2_4": bloque_2_4, "reto_3": reto_3}
 
 
 async def main(name: str) -> None:
