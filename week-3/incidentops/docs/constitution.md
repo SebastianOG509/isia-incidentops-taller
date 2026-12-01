@@ -13,6 +13,8 @@ están justificadas en `docs/adr/`; cambiarlas exige primero un ADR nuevo.
 - **Estados**: `OPEN`, `IN_PROGRESS`, `ESCALATION_REQUIRED` (abiertos) y `RESOLVED` (cerrado).
 - **Clave de duplicados**: `componente:categoría-de-síntoma`, producida únicamente por el motor de triaje.
 - Estas reglas existen **una sola vez**, en `src/domain/`. Ninguna capa externa las reimplementa.
+- Desde ADR-005 el triaje puede hacerlo un agente con IA en `src/adapters/outbound/` detrás de
+  `TriageClassifierPort`; el motor de reglas del dominio queda como línea base y respaldo determinista.
 
 ## 2. Arquitectura Hexagonal (ADR-003)
 

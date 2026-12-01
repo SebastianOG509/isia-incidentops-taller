@@ -1,29 +1,35 @@
 <!--
 Sync Impact Report
-- Version change: 1.0.0 → 1.1.0 (MINOR: principio IV ampliado por ADR-004)
-- Principios modificados: IV. Persistencia Intercambiable sin ORM → IV. Persistencia Dual SQLite/PostgreSQL sin ORM
-- Secciones modificadas: Restricciones Tecnológicas (+ psycopg[binary], Docker Compose)
-- Secciones añadidas / eliminadas: ninguna
-- Fuentes: docs/adr/004-persistencia-postgresql-y-runtime-contenedores.md (reemplaza parcialmente ADR-001)
+- Version change: 1.1.0 → 2.0.0 (MAJOR: se redefine el principio I por ADR-005)
+- Principios modificados: I. Núcleo de Dominio Determinista Único → I. Núcleo de Dominio Puro y Determinista
+  (el motor de reglas deja de ser el único clasificador y pasa a ser baseline + respaldo)
+- Principios añadidos: VI. Clasificadores con IA tras Puertos, con Respaldo Determinista
+- Secciones modificadas: Restricciones Tecnológicas (+ mcp, langgraph, langchain-google-genai, pgvector)
+- Fuentes: docs/adr/005-agente-triaje-langgraph-con-fallback.md (reemplaza parcialmente ADR-003 / principio I)
 - TODOs diferidos: ninguno
 -->
 # IncidentOps Constitution
 
 ## Core Principles
 
-### I. Núcleo de Dominio Determinista Único
+### I. Núcleo de Dominio Puro y Determinista
 
-Las reglas de negocio viven **una sola vez** en `src/domain/` (`models.py`, `triage_rules.py`,
-`sla_calculator.py`) y MUST producir el mismo resultado para la misma entrada.
+Las reglas de negocio deterministas viven **una sola vez** en `src/domain/` (`models.py`,
+`triage_rules.py`, `sla_calculator.py`), MUST producir el mismo resultado para la misma entrada y MUST
+permanecer libres de SDKs de LLM, LangGraph, MCP o cualquier dependencia de red.
 
 - SLA (ADR-002): P0 = 60 min y P1 = 240 min en reloj 24/7; P2 = 480 min y P3 = 1440 min solo en
   horario hábil (L-V 08:00–18:00). Incumplido = transcurrido estrictamente mayor al permitido.
 - Escalamiento preventivo al 75 % del SLA para incidentes abiertos, aun si ya incumplieron.
-- Equipos válidos: `Backend-Core`, `Platform-SRE`, `Data-DBA`, `Security-IAM`.
+- Severidades válidas: `P0`–`P3`. Equipos válidos: `Backend-Core`, `Platform-SRE`, `Data-DBA`, `Security-IAM`.
 - Estados: `OPEN`, `IN_PROGRESS`, `ESCALATION_REQUIRED` (abiertos) y `RESOLVED`.
-- La clave de duplicados (`componente:síntoma`) la produce exclusivamente el motor de triaje.
+- `classify_incident_report` es la **línea base y el respaldo determinista** del triaje (ADR-005): ya
+  no es el único clasificador, pero MUST seguir existiendo, sin dependencias externas, y ser el
+  resultado garantizado cuando un clasificador con IA no pueda responder.
+- La clave de correlación (`componente:síntoma`) la produce el clasificador de triaje vigente.
 
-*Razón*: duplicar reglas en API, CLI o SQL genera divergencias silenciosas de severidad o SLA.
+*Razón*: duplicar reglas en API, CLI o SQL genera divergencias silenciosas; y un triaje que dependa de
+la red dejaría de responder justo en un incidente mayor.
 
 ### II. Arquitectura Hexagonal Estricta (ADR-003)
 
@@ -66,11 +72,26 @@ negocio (sin nombres de clases ni tablas). Cada escenario MUST tener al menos un
 aceptación `test_bdd_*` que use `TestClient` y/o `CliRunner` sobre almacenamiento aislado.
 Ninguna tarea se considera terminada si `uv run ruff check src/` o `uv run pytest -v` fallan.
 
+### VI. Clasificadores con IA tras Puertos, con Respaldo Determinista (ADR-005)
+
+- Todo clasificador o agente con IA MUST residir en `src/adapters/outbound/` e implementar un puerto de
+  `src/application/ports.py` (`TriageClassifierPort`, `DuplicateDetectorPort`). Ningún adaptador
+  primario elige ni importa el agente: la composición vive solo en `src.adapters.outbound.factory`.
+- MUST degradar automáticamente al motor determinista ante falta de `GEMINI_API_KEY`, error, tiempo
+  agotado o salida fuera de los literales válidos del dominio, y MUST declarar la estrategia usada
+  (`strategy`) en su resultado.
+- El contexto del agente proviene del historial de incidentes vía `IncidentSemanticSearchPort`; no se
+  incorporan *playbooks* ni *runbooks* externos.
+- Sus pruebas MUST ser 100 % offline, con dobles deterministas del LLM y del índice semántico.
+
 ## Restricciones Tecnológicas
 
 - Python `>=3.10` gestionado exclusivamente con `uv` (`uv add`, `uv run`, `uv.lock` versionado).
 - REST: FastAPI + Pydantic v2. CLI: Typer. Pruebas: pytest + httpx. Análisis estático: Ruff.
 - Driver PostgreSQL: `psycopg[binary]` (ADR-004); su import solo se permite en `src/adapters/outbound/`.
+- IA y protocolos (ADR-005): `langgraph`, `langchain-google-genai` y `pgvector` solo en
+  `src/adapters/outbound/`; `mcp` solo en `src/adapters/inbound/mcp_server.py`. Ruff (`TID251`) lo
+  bloquea en `src/domain/` y `src/application/`.
 - Runtime de producción: Docker Compose con servicios `api` (`python:3.12-slim` + `uv`) y `db`
   (`postgres:16-alpine`, volumen persistente); la suite de pruebas MUST seguir ejecutándose sin Docker.
 - Toda dependencia nueva MUST estar justificada por un spec, plan o ADR aprobado.
@@ -91,4 +112,4 @@ de principios; MINOR: principio o sección nuevos o ampliados; PATCH: redacción
 `plan.md` vigentes. Cada `/speckit.plan` y `/speckit.analyze` MUST verificar el cumplimiento de
 estos principios. La guía operativa del agente está en `AGENTS.md`.
 
-**Version**: 1.1.0 | **Ratified**: 2026-11-24 | **Last Amended**: 2026-11-24
+**Version**: 2.0.0 | **Ratified**: 2026-11-24 | **Last Amended**: 2026-12-01
