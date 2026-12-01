@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "incidentops": {
+      "type": "stdio",
+      "command": "uv",
+      "args": ["run", "--no-sync", "python", "-m", "src.adapters.inbound.mcp_server"],
+      "env": {
+        "DATABASE_URL": "sqlite:///./incidentops_dev.db"
+      }
+    }
+  }
+}

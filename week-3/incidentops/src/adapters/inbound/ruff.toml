@@ -1,0 +1,22 @@
+# Frontera de adaptadores primarios (ADR-003): delegan en IncidentService; nunca tocan drivers
+# ni repositorios concretos (usan src.adapters.outbound.factory).
+extend = "../../../pyproject.toml"
+
+[lint.flake8-tidy-imports]
+ban-relative-imports = "parents"
+
+[lint.flake8-tidy-imports.banned-api]
+"sqlite3".msg = "Usa IncidentService + factory; no drivers de BD en adaptadores primarios."
+"psycopg".msg = "Usa IncidentService + factory; no drivers de BD en adaptadores primarios."
+"src.adapters.outbound.sqlite_repository".msg = "Obtén el repositorio con src.adapters.outbound.factory."
+"src.adapters.outbound.postgres_repository".msg = "Obtén el repositorio con src.adapters.outbound.factory."
+"src.domain.triage_rules".msg = "Las reglas de negocio se invocan vía IncidentService."
+"src.domain.sla_calculator".msg = "Las reglas de negocio se invocan vía IncidentService."
+# Semana 3: los adaptadores primarios no conocen agentes ni vectores; se componen en factory.py.
+"langgraph".msg = "Usa IncidentService; los agentes se componen en src.adapters.outbound.factory."
+"langchain_core".msg = "Usa IncidentService; los agentes se componen en src.adapters.outbound.factory."
+"langchain_google_genai".msg = "Usa IncidentService; los agentes se componen en src.adapters.outbound.factory."
+"pgvector".msg = "Usa IncidentService; el store vectorial se compone en src.adapters.outbound.factory."
+"src.adapters.outbound.pgvector_semantic_store".msg = "Obtén el servicio con src.adapters.outbound.factory."
+"src.adapters.outbound.langgraph_duplicate_detector".msg = "Obtén el servicio con src.adapters.outbound.factory."
+"src.adapters.outbound.langgraph_triage_agent".msg = "Obtén el servicio con src.adapters.outbound.factory."
