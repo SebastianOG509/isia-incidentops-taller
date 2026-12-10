@@ -14,8 +14,10 @@ from mlflow.genai import scorer
 from mlflow.genai.judges import make_judge
 
 # La guía sugiere gemini-2.5-flash, pero Google lo retiró para cuentas nuevas (404 "no longer available
-# to new users"); se usa gemini-3.8-flash: distinto y más capaz que el agente (gemini-3.5-flash-lite).
-DEFAULT_JUDGE_MODEL = "gemini-3.8-flash"
+# to new users"). gemini-3.8-flash funciona pero su nivel gratuito permite solo 20 peticiones/día por modelo,
+# insuficiente para las ~36 llamadas del juez. Se usa gemini-3.5-flash: distinto y más capaz que el agente
+# (gemini-3.5-flash-lite), aunque de la misma generación (riesgo de auto-preferencia documentado en EVALS_LOG).
+DEFAULT_JUDGE_MODEL = "gemini-3.5-flash"
 SHORT_CIRCUIT = "semantic_short_circuit"
 FALLBACK = "heuristic_fallback"
 

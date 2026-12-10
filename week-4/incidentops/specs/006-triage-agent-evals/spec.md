@@ -16,7 +16,7 @@
 - Q: ¿Qué equipo es la referencia de `TRIAGE-03` (reportes lentos con más de 10 000 órdenes)? → A: `Data-DBA`, coherente con el consenso de la Semana 1 y con el dominio (consulta pesada sobre grandes volúmenes); difiere de la guía (`Backend-Core`) y se documenta.
 - Q: ¿Qué mide cada evaluador? → A: Exactitud de severidad; exactitud de equipo; contrato y estrategia (severidad y equipo dentro de los valores del dominio **y** estrategia igual a `langgraph_agent`, por lo que la línea base y cualquier respaldo silencioso puntúan "no"); y un juez LLM sobre la justificación.
 - Q: ¿El juez penaliza una justificación bien argumentada cuya clasificación no coincide con la referencia? → A: No. El juez evalúa solo la calidad: anclaje en el reporte (y en los incidentes similares recuperados), ausencia de datos inventados y coherencia con la severidad y el equipo **que el sistema decidió**. La exactitud la miden los evaluadores deterministas; mezclarla contaría dos veces el mismo error.
-- Q: ¿Qué modelo actúa como juez? → A: El configurado en `GEMINI_JUDGE_MODEL`, distinto del modelo del agente y razonando antes de decidir; por defecto `gemini-3.8-flash`, porque el `gemini-2.5-flash` sugerido ya no está disponible para cuentas nuevas.
+- Q: ¿Qué modelo actúa como juez? → A: El configurado en `GEMINI_JUDGE_MODEL`, distinto del modelo del agente y razonando antes de decidir; por defecto `gemini-3.5-flash`: el `gemini-2.5-flash` sugerido ya no está disponible para cuentas nuevas y `gemini-3.8-flash` (primera elección) tiene un tope gratuito de 20 peticiones/día, insuficiente para la suite.
 - Q: ¿Cómo se ejecuta la comparación? → A: Dos corridas nombradas en el experimento `incidentops-triage-evals` (`triage_rules_baseline` y `triage_langgraph_agent`) sobre la base aislada de evaluación, sin modificar el código de producción; con opción de omitir el juez para corridas rápidas.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -70,7 +70,7 @@ El equipo quiere saber si las justificaciones son útiles para un operador, más
 
 **Acceptance Scenarios**:
 
-1. **Escenario 4 — Juez configurable y offline al construirse**: **Given** `GEMINI_JUDGE_MODEL=gemini-3.8-flash`
+1. **Escenario 4 — Juez configurable y offline al construirse**: **Given** `GEMINI_JUDGE_MODEL=gemini-3.5-flash`
    (o un modelo pasado explícitamente), **When** se construye el juez `triage_rationale_quality`, **Then** apunta a
    `gemini:/<modelo>`, responde solo "yes" o "no", razona antes de decidir y no realiza ninguna llamada de red.
 
