@@ -1,0 +1,43 @@
+2026/12/10 16:02:17 INFO mlflow.models.evaluation.utils.trace: Auto tracing is temporarily enabled during the model evaluation for computing some metrics and debugging. To disable tracing, call `mlflow.autolog(disable=True)`.
+2026/12/10 16:02:17 INFO mlflow.genai.utils.data_validation: Testing model prediction with the first sample in the dataset. To disable this check, set the MLFLOW_GENAI_EVAL_SKIP_TRACE_VALIDATION environment variable to True.
+
+✨ Evaluation completed.
+
+Metrics and evaluation results are logged to the MLflow run:
+  Run name: [94mdedup_heuristic_baseline[0m
+  Run ID: [94m35dcefb1a9bc49ee9705cd00bb944453[0m
+View the evaluation results at [93mhttp://localhost:5000/#/experiments/1/evaluation-runs?selectedRunUuid=35dcefb1a9bc49ee9705cd00bb944453[0m
+
+2026/12/10 16:05:05 INFO mlflow.genai.utils.data_validation: Testing model prediction with the first sample in the dataset. To disable this check, set the MLFLOW_GENAI_EVAL_SKIP_TRACE_VALIDATION environment variable to True.
+D:\Sebas\Maestria\Ingeniería de Software Asistida por IA\week-4\incidentops\.venv\Lib\site-packages\langchain_google_genai\chat_models.py:4159: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+D:\Sebas\Maestria\Ingeniería de Software Asistida por IA\week-4\incidentops\.venv\Lib\site-packages\langchain_google_genai\chat_models.py:4159: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+D:\Sebas\Maestria\Ingeniería de Software Asistida por IA\week-4\incidentops\.venv\Lib\site-packages\langchain_google_genai\chat_models.py:4159: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+D:\Sebas\Maestria\Ingeniería de Software Asistida por IA\week-4\incidentops\.venv\Lib\site-packages\langchain_google_genai\chat_models.py:4159: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+D:\Sebas\Maestria\Ingeniería de Software Asistida por IA\week-4\incidentops\.venv\Lib\site-packages\langchain_google_genai\chat_models.py:4159: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+D:\Sebas\Maestria\Ingeniería de Software Asistida por IA\week-4\incidentops\.venv\Lib\site-packages\langchain_google_genai\chat_models.py:4159: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+D:\Sebas\Maestria\Ingeniería de Software Asistida por IA\week-4\incidentops\.venv\Lib\site-packages\langchain_google_genai\chat_models.py:4159: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+D:\Sebas\Maestria\Ingeniería de Software Asistida por IA\week-4\incidentops\.venv\Lib\site-packages\langchain_google_genai\chat_models.py:4159: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+D:\Sebas\Maestria\Ingeniería de Software Asistida por IA\week-4\incidentops\.venv\Lib\site-packages\langchain_google_genai\chat_models.py:4159: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+
+✨ Evaluation completed.
+
+Metrics and evaluation results are logged to the MLflow run:
+  Run name: [94mdedup_langgraph_agent[0m
+  Run ID: [94mfff10a13860140ed816826df31e5ac4a[0m
+View the evaluation results at [93mhttp://localhost:5000/#/experiments/1/evaluation-runs?selectedRunUuid=fff10a13860140ed816826df31e5ac4a[0m
+
+
+=== incidentops-dedup-evals ===
+corrida                             duplicate_decision_exact          short_circuit_strategy    dedup_rationale_groundedness
+----------------------------------------------------------------------------------------------------------------------------
+dedup_heuristic_baseline                               0.875                           0.000                           0.375
+dedup_langgraph_agent                                  1.000                           0.750                           1.000
