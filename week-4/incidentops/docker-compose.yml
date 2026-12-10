@@ -1,0 +1,99 @@
+# Topología de runtime de IncidentOps (ADR-004): api + db en 2 contenedores.
+# Semana 3: db con extensión pgvector; las variables GEMINI_* se leen de .env (ignorado por git).
+# Credenciales de ejemplo solo para entorno local; en producción se inyectan desde fuera del repo.
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    ports:
+      - "${DB_HOST_PORT:-5432}:5432"
+    environment:
+      POSTGRES_USER: incidentops
+      POSTGRES_PASSWORD: incidentops
+      POSTGRES_DB: incidentops
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U incidentops -d incidentops"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://incidentops:incidentops@db:5432/incidentops
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      GEMINI_EMBEDDING_MODEL: ${GEMINI_EMBEDDING_MODEL:-gemini-embedding-001}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+
+  # --- Semana 4: entorno de evaluación aislado (solo con --profile eval) ---
+  db-eval:
+    image: pgvector/pgvector:pg16
+    container_name: incidentops-db-eval
+    profiles: ["eval"]
+    ports:
+      - "${EVAL_DB_HOST_PORT:-5433}:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-incidentops}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-incidentops}
+      POSTGRES_DB: incidentops_eval
+    volumes:
+      - postgres_eval_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-incidentops} -d incidentops_eval"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.18.0
+    container_name: incidentops-mlflow
+    profiles: ["eval"]
+    ports:
+      - "5000:5000"
+    command:
+      - mlflow
+      - server
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "5000"
+      - --backend-store-uri
+      - sqlite:////mlflow/mlflow.db
+      - --serve-artifacts
+      - --artifacts-destination
+      - /mlflow/artifacts
+    volumes:
+      - mlflow_data:/mlflow
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health').read()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+volumes:
+  pgdata:
+  postgres_eval_data:
+  mlflow_data:

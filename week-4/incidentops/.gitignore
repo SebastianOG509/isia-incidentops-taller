@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.env
+*.db
+.pytest_cache/
+.vscode/
+
+# Reportes temporales de evaluación (Semana 4)
+evals/*_report.md

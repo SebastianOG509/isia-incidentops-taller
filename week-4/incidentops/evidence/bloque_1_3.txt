@@ -1,0 +1,318 @@
+/mcp → incidentops connected · 6 tools: triage_incident, create_incident, get_active_incidents_summary, evaluate_incident_sla, check_health, search_similar_incidents
+
+>>> create_incident({"title": "URGENTE: El gateway de pagos devuelve HTTP 502 Bad Gateway e", "raw_text": "URGENTE: El gateway de pagos devuelve HTTP 502 Bad Gateway en todas las transacciones con tarjeta de crédito desde hace 12 minutos. Ningún comercio puede cobrar.", "incident_id": "INC-1001", "created_at": "2026-11-05T08:15:00"})
+{
+  "incident_id": "INC-1001",
+  "title": "URGENTE: El gateway de pagos devuelve HTTP 502 Bad Gateway e",
+  "status": "OPEN",
+  "created_at": "2026-11-05T08:15:00",
+  "severity": "P0",
+  "component": "payments-gateway",
+  "recommended_team": "Backend-Core",
+  "duplicate_group_key": "payments-gateway:http-502",
+  "rationale": "[payments-total-outage] Caída total del flujo de cobro: pérdida de ingresos inmediata.",
+  "is_duplicate": false,
+  "duplicate_of": [],
+  "duplicate_strategy": "heuristic"
+}
+
+>>> create_incident({"title": "He intentado ingresar a mi cuenta tres veces y ahora aparece", "raw_text": "He intentado ingresar a mi cuenta tres veces y ahora aparece bloqueada. Necesito acceder hoy mismo porque debo enviar el informe de cierre a la junta directiva.", "incident_id": "INC-1002", "created_at": "2026-11-05T09:10:00"})
+{
+  "incident_id": "INC-1002",
+  "title": "He intentado ingresar a mi cuenta tres veces y ahora aparece",
+  "status": "OPEN",
+  "created_at": "2026-11-05T09:10:00",
+  "severity": "P2",
+  "component": "auth-identity",
+  "recommended_team": "Security-IAM",
+  "duplicate_group_key": "auth-identity:account-locked",
+  "rationale": "[single-account-locked] Un único usuario afectado; la urgencia declarada no eleva el impacto.",
+  "is_duplicate": false,
+  "duplicate_of": [],
+  "duplicate_strategy": "heuristic"
+}
+
+>>> create_incident({"title": "El dashboard de reportes históricos tarda cerca de 4.5 segun", "raw_text": "El dashboard de reportes históricos tarda cerca de 4.5 segundos en cargar cuando un cliente tiene más de 10,000 órdenes registradas. No da error, pero la experiencia es muy lenta.", "incident_id": "INC-1003", "created_at": "2026-11-05T10:05:00"})
+{
+  "incident_id": "INC-1003",
+  "title": "El dashboard de reportes históricos tarda cerca de 4.5 segun",
+  "status": "OPEN",
+  "created_at": "2026-11-05T10:05:00",
+  "severity": "P2",
+  "component": "reporting-api",
+  "recommended_team": "Data-DBA",
+  "duplicate_group_key": "reporting-api:slow-large-dataset",
+  "rationale": "[slow-large-dataset] Consultas lentas sobre volúmenes grandes, sin errores.",
+  "is_duplicate": false,
+  "duplicate_of": [],
+  "duplicate_strategy": "heuristic"
+}
+
+>>> create_incident({"title": "Sería excelente si pudieran cambiar el color del botón de ex", "raw_text": "Sería excelente si pudieran cambiar el color del botón de exportar CSV a verde oscuro porque el gris actual casi no resalta en mi monitor secundario.", "incident_id": "INC-1004", "created_at": "2026-11-05T11:20:00"})
+{
+  "incident_id": "INC-1004",
+  "title": "Sería excelente si pudieran cambiar el color del botón de ex",
+  "status": "OPEN",
+  "created_at": "2026-11-05T11:20:00",
+  "severity": "P3",
+  "component": "frontend-ui",
+  "recommended_team": "Backend-Core",
+  "duplicate_group_key": "frontend-ui:cosmetic-change",
+  "rationale": "[cosmetic-change] Cambio cosmético de UI sin impacto operativo.",
+  "is_duplicate": false,
+  "duplicate_of": [],
+  "duplicate_strategy": "heuristic"
+}
+
+>>> create_incident({"title": "El nodo primario de PostgreSQL muestra un uso de conexiones ", "raw_text": "El nodo primario de PostgreSQL muestra un uso de conexiones del 94% y timeouts intermitentes en el pool de conexiones del servicio de facturación.", "incident_id": "INC-1005", "created_at": "2026-11-05T11:45:00"})
+{
+  "incident_id": "INC-1005",
+  "title": "El nodo primario de PostgreSQL muestra un uso de conexiones",
+  "status": "OPEN",
+  "created_at": "2026-11-05T11:45:00",
+  "severity": "P1",
+  "component": "database-cluster",
+  "recommended_team": "Data-DBA",
+  "duplicate_group_key": "database-cluster:connection-saturation",
+  "rationale": "[database-saturation] BD saturada con timeouts: aún responde pero puede caer.",
+  "is_duplicate": false,
+  "duplicate_of": [],
+  "duplicate_strategy": "heuristic"
+}
+
+>>> create_incident({"title": "Otra vez cayó la pasarela de cobros con tarjeta, a nuestros ", "raw_text": "Otra vez cayó la pasarela de cobros con tarjeta, a nuestros clientes les sale error 502 al intentar pagar el carrito de compras.", "incident_id": "INC-1006", "created_at": "2026-11-05T13:00:00"})
+{
+  "incident_id": "INC-1006",
+  "title": "Otra vez cayó la pasarela de cobros con tarjeta, a nuestros",
+  "status": "OPEN",
+  "created_at": "2026-11-05T13:00:00",
+  "severity": "P0",
+  "component": "payments-gateway",
+  "recommended_team": "Backend-Core",
+  "duplicate_group_key": "payments-gateway:http-502",
+  "rationale": "[payments-total-outage] Caída total del flujo de cobro: pérdida de ingresos inmediata.",
+  "is_duplicate": true,
+  "duplicate_of": [
+    "INC-1001"
+  ],
+  "duplicate_strategy": "heuristic"
+}
+
+>>> create_incident({"title": "Detectamos que al cambiar el parámetro company_id en la URL ", "raw_text": "Detectamos que al cambiar el parámetro company_id en la URL del reporte PDF se pueden visualizar facturas pertenecientes a otra organización.", "incident_id": "INC-1007", "created_at": "2026-11-05T14:30:00"})
+{
+  "incident_id": "INC-1007",
+  "title": "Detectamos que al cambiar el parámetro company_id en la URL",
+  "status": "OPEN",
+  "created_at": "2026-11-05T14:30:00",
+  "severity": "P0",
+  "component": "auth-identity",
+  "recommended_team": "Security-IAM",
+  "duplicate_group_key": "auth-identity:cross-tenant-data-exposure",
+  "rationale": "[cross-tenant-exposure] Datos de un cliente visibles para otro: riesgo legal inmediato.",
+  "is_duplicate": false,
+  "duplicate_of": [],
+  "duplicate_strategy": "heuristic"
+}
+
+>>> create_incident({"title": "El listado de planes e historial tarda más de 3 segundos en ", "raw_text": "El listado de planes e historial tarda más de 3 segundos en responder cada vez que abrimos la pestaña de clientes corporativos con más de 10,000 registros.", "incident_id": "INC-1008", "created_at": "2026-11-05T15:10:00"})
+{
+  "incident_id": "INC-1008",
+  "title": "El listado de planes e historial tarda más de 3 segundos en",
+  "status": "OPEN",
+  "created_at": "2026-11-05T15:10:00",
+  "severity": "P2",
+  "component": "reporting-api",
+  "recommended_team": "Data-DBA",
+  "duplicate_group_key": "reporting-api:slow-large-dataset",
+  "rationale": "[slow-large-dataset] Consultas lentas sobre volúmenes grandes, sin errores.",
+  "is_duplicate": true,
+  "duplicate_of": [
+    "INC-1003"
+  ],
+  "duplicate_strategy": "heuristic"
+}
+
+>>> create_incident({"title": "La exportación mensual a Excel se queda pensando unos 20 seg", "raw_text": "La exportación mensual a Excel se queda pensando unos 20 segundos pero al final sí descarga el archivo completo. Hoy tenemos cierre contable y nos preocupa que falle más tarde.", "incident_id": "INC-1009", "created_at": "2026-11-05T16:40:00"})
+{
+  "incident_id": "INC-1009",
+  "title": "La exportación mensual a Excel se queda pensando unos 20 seg",
+  "status": "OPEN",
+  "created_at": "2026-11-05T16:40:00",
+  "severity": "P2",
+  "component": "reporting-api",
+  "recommended_team": "Backend-Core",
+  "duplicate_group_key": "reporting-api:slow-export",
+  "rationale": "[slow-export] Exportación lenta pero completa: impacto acotado, sin errores.",
+  "is_duplicate": false,
+  "duplicate_of": [],
+  "duplicate_strategy": "heuristic"
+}
+
+>>> create_incident({"title": "El certificado TLS del entorno de staging vencerá en 14 días", "raw_text": "El certificado TLS del entorno de staging vencerá en 14 días. Requiere rotación programada antes del próximo sprint.", "incident_id": "INC-1010", "created_at": "2026-11-05T17:25:00"})
+{
+  "incident_id": "INC-1010",
+  "title": "El certificado TLS del entorno de staging vencerá en 14 días",
+  "status": "OPEN",
+  "created_at": "2026-11-05T17:25:00",
+  "severity": "P3",
+  "component": "infra-certificates",
+  "recommended_team": "Platform-SRE",
+  "duplicate_group_key": "infra-certificates:certificate-expiry",
+  "rationale": "[scheduled-certificate-rotation] Rotación programada con margen en entorno no productivo.",
+  "is_duplicate": false,
+  "duplicate_of": [],
+  "duplicate_strategy": "heuristic"
+}
+
+>>> get_active_incidents_summary({})
+{
+  "total_active": 10,
+  "breached_count": 10,
+  "incidents": [
+    {
+      "incident_id": "INC-1001",
+      "title": "URGENTE: El gateway de pagos devuelve HTTP 502 Bad Gateway e",
+      "component": "payments-gateway",
+      "severity": "P0",
+      "status": "OPEN",
+      "elapsed_minutes": 37986,
+      "allowed_minutes": 60,
+      "is_breached": true,
+      "requires_escalation": true
+    },
+    {
+      "incident_id": "INC-1002",
+      "title": "He intentado ingresar a mi cuenta tres veces y ahora aparece",
+      "component": "auth-identity",
+      "severity": "P2",
+      "status": "OPEN",
+      "elapsed_minutes": 11291,
+      "allowed_minutes": 480,
+      "is_breached": true,
+      "requires_escalation": true
+    },
+    {
+      "incident_id": "INC-1003",
+      "title": "El dashboard de reportes históricos tarda cerca de 4.5 segun",
+      "component": "reporting-api",
+      "severity": "P2",
+      "status": "OPEN",
+      "elapsed_minutes": 11236,
+      "allowed_minutes": 480,
+      "is_breached": true,
+      "requires_escalation": true
+    },
+    {
+      "incident_id": "INC-1004",
+      "title": "Sería excelente si pudieran cambiar el color del botón de ex",
+      "component": "frontend-ui",
+      "severity": "P3",
+      "status": "OPEN",
+      "elapsed_minutes": 11161,
+      "allowed_minutes": 1440,
+      "is_breached": true,
+      "requires_escalation": true
+    },
+    {
+      "incident_id": "INC-1005",
+      "title": "El nodo primario de PostgreSQL muestra un uso de conexiones",
+      "component": "database-cluster",
+      "severity": "P1",
+      "status": "OPEN",
+      "elapsed_minutes": 37776,
+      "allowed_minutes": 240,
+      "is_breached": true,
+      "requires_escalation": true
+    },
+    {
+      "incident_id": "INC-1006",
+      "title": "Otra vez cayó la pasarela de cobros con tarjeta, a nuestros",
+      "component": "payments-gateway",
+      "severity": "P0",
+      "status": "OPEN",
+      "elapsed_minutes": 37701,
+      "allowed_minutes": 60,
+      "is_breached": true,
+      "requires_escalation": true
+    },
+    {
+      "incident_id": "INC-1007",
+      "title": "Detectamos que al cambiar el parámetro company_id en la URL",
+      "component": "auth-identity",
+      "severity": "P0",
+      "status": "OPEN",
+      "elapsed_minutes": 37611,
+      "allowed_minutes": 60,
+      "is_breached": true,
+      "requires_escalation": true
+    },
+    {
+      "incident_id": "INC-1008",
+      "title": "El listado de planes e historial tarda más de 3 segundos en",
+      "component": "reporting-api",
+      "severity": "P2",
+      "status": "OPEN",
+      "elapsed_minutes": 10931,
+      "allowed_minutes": 480,
+      "is_breached": true,
+      "requires_escalation": true
+    },
+    {
+      "incident_id": "INC-1009",
+      "title": "La exportación mensual a Excel se queda pensando unos 20 seg",
+      "component": "reporting-api",
+      "severity": "P2",
+      "status": "OPEN",
+      "elapsed_minutes": 10841,
+      "allowed_minutes": 480,
+      "is_breached": true,
+      "requires_escalation": true
+    },
+    {
+      "incident_id": "INC-1010",
+      "title": "El certificado TLS del entorno de staging vencerá en 14 días",
+      "component": "infra-certificates",
+      "severity": "P3",
+      "status": "OPEN",
+      "elapsed_minutes": 10796,
+      "allowed_minutes": 1440,
+      "is_breached": true,
+      "requires_escalation": true
+    }
+  ]
+}
+
+>>> create_incident({"incident_id": "INC-3101", "title": "Error 502 en pasarela de pagos", "raw_text": "URGENTE: El gateway de pagos devuelve HTTP 502 Bad Gateway en cobros con tarjeta."})
+{
+  "incident_id": "INC-3101",
+  "title": "Error 502 en pasarela de pagos",
+  "status": "OPEN",
+  "created_at": "2026-12-01T17:21:14.086237",
+  "severity": "P1",
+  "component": "payments-gateway",
+  "recommended_team": "Backend-Core",
+  "duplicate_group_key": "payments-gateway:http-502",
+  "rationale": "[payments-partial-errors] Errores 502 en pagos sin evidencia de caída total: riesgo de caída.",
+  "is_duplicate": true,
+  "duplicate_of": [
+    "INC-1001",
+    "INC-1006"
+  ],
+  "duplicate_strategy": "heuristic"
+}
+
+>>> create_incident({"incident_id": "INC-3102", "title": "Fallo al finalizar compra en checkout", "raw_text": "Los clientes reportan que no pueden completar compras con tarjeta en la tienda web desde hace 10 minutos."})
+{
+  "incident_id": "INC-3102",
+  "title": "Fallo al finalizar compra en checkout",
+  "status": "OPEN",
+  "created_at": "2026-12-01T17:21:14.175661",
+  "severity": "P2",
+  "component": "reporting-api",
+  "recommended_team": "Backend-Core",
+  "duplicate_group_key": "reporting-api:unclassified",
+  "rationale": "[unclassified] Sin señales de impacto reconocidas: requiere revisión manual.",
+  "is_duplicate": false,
+  "duplicate_of": [],
+  "duplicate_strategy": "heuristic"
+}
