@@ -1,6 +1,6 @@
-# IncidentOps — Semana 3 (MCP, pgvector y agentes LangGraph)
+# IncidentOps — Semana 4 (Evals de agentes con MLflow 3)
 
-Evolución de la Semana 2 (`../../week-2/incidentops`) siguiendo [`docs/ROADMAP.md`](docs/ROADMAP.md) (H001–H005).
+Evolución de la Semana 3 (`../../week-3/incidentops`) siguiendo [`docs/ROADMAP.md`](docs/ROADMAP.md) (H001–H006).
 
 | Artefacto | Ubicación |
 | :--- | :--- |
@@ -10,7 +10,8 @@ Evolución de la Semana 2 (`../../week-2/incidentops`) siguiendo [`docs/ROADMAP.
 | Especificación 005 | [`specs/005-langgraph-triage-agent/`](specs/005-langgraph-triage-agent/) |
 | Servidor MCP | [`src/adapters/inbound/mcp_server.py`](src/adapters/inbound/mcp_server.py) · [`opencode.json`](opencode.json) · [`.mcp.json`](.mcp.json) |
 | Agentes | [`src/adapters/outbound/`](src/adapters/outbound/) — `langgraph_duplicate_detector.py`, `langgraph_triage_agent.py`, `pgvector_semantic_store.py` |
-| Bitácoras | [`TRIAGE_AGENT_LOG.md`](TRIAGE_AGENT_LOG.md) (Semana 3) · [`SDD_LOG.md`](SDD_LOG.md) (Semana 2) |
+| Evaluaciones (Semana 4) | [`evals/`](evals/) · [ADR-006](docs/adr/006-plataforma-evaluacion-agentes-mlflow.md) · [`specs/006-triage-agent-evals/`](specs/006-triage-agent-evals/) |
+| Bitácoras | [`EVALS_LOG.md`](EVALS_LOG.md) (Semana 4) · [`TRIAGE_AGENT_LOG.md`](TRIAGE_AGENT_LOG.md) (Semana 3) · [`SDD_LOG.md`](SDD_LOG.md) (Semana 2) |
 | Evidencia en vivo (MCP stdio) | [`evidence/`](evidence/) |
 
 ## Inicio rápido
@@ -22,4 +23,6 @@ uv run ruff check src/
 uv run pytest -v                # 100 % offline
 docker compose up -d db         # pgvector/pgvector:pg16
 uv run python -m src.adapters.inbound.mcp_server   # lo lanza el host MCP (OpenCode / Claude Code)
+docker compose --profile eval up -d db-eval mlflow  # evals → http://localhost:5000
+uv run --env-file .env python -m evals.run_triage_eval
 ```
