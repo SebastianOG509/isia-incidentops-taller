@@ -22,7 +22,7 @@
 
 - [x] T007 [US4] `load_triage_dataset`, `make_predict_fn`, corridas `triage_rules_baseline`/`triage_langgraph_agent`, `--skip-judge` en evals/run_triage_eval.py
 - [x] T008 [US4] Escenario 5 (predict_fn y construcción de corridas con dobles, sin red) en tests/test_week4_triage_evals.py
-- [ ] T009 Corrida en vivo y reporte con `evals.inspect_eval`
+- [x] T009 Corrida en vivo y reporte con `evals.inspect_eval`
 
 ## Phase 5: Polish
 

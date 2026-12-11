@@ -1,0 +1,104 @@
+$ uv run ruff check src/ evals/ tests/
+All checks passed!
+
+$ uv run pytest -v
+============================= test session starts =============================
+platform win32 -- Python 3.14.3, pytest-9.2.0, pluggy-1.7.0 -- D:\Sebas\Maestria\Ingeniería de Software Asistida por IA\week-4\incidentops\.venv\Scripts\python.exe
+rootdir: D:\Sebas\Maestria\Ingeniería de Software Asistida por IA\week-4\incidentops
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, langsmith-0.16.4
+collecting ... collected 84 items
+
+tests/test_spec_001_triage.py::test_bdd_escenario_1_caida_critica_pasarela_pagos PASSED [  1%]
+tests/test_spec_001_triage.py::test_bdd_escenario_2_cuenta_bloqueada_sin_falso_p0 PASSED [  2%]
+tests/test_spec_001_triage.py::test_bdd_escenario_3_entradas_vacias_retornan_422 PASSED [  3%]
+tests/test_spec_001_triage.py::test_bdd_escenario_4_paridad_cli PASSED   [  4%]
+tests/test_spec_001_triage.py::test_bdd_escenario_4b_cli_entrada_vacia_sale_con_1 PASSED [  5%]
+tests/test_spec_002_summary.py::test_bdd_escenario_1_resumen_global_excluye_resueltos PASSED [  7%]
+tests/test_spec_002_summary.py::test_bdd_escenario_2_filtro_por_componente PASSED [  8%]
+tests/test_spec_002_summary.py::test_bdd_escenario_3_resumen_vacio PASSED [  9%]
+tests/test_spec_002_summary.py::test_bdd_escenario_4_paridad_cli PASSED  [ 10%]
+tests/test_spec_002_summary.py::test_sqlite_cumple_incident_repository_port PASSED [ 11%]
+tests/test_spec_003_lifecycle_sla.py::test_bdd_escenario_1_registro_inicial_sin_duplicados PASSED [ 13%]
+tests/test_spec_003_lifecycle_sla.py::test_bdd_escenario_1b_entradas_invalidas_y_id_repetido PASSED [ 14%]
+tests/test_spec_003_lifecycle_sla.py::test_bdd_escenario_2_duplicado_abierto_ignora_resueltos PASSED [ 15%]
+tests/test_spec_003_lifecycle_sla.py::test_bdd_escenario_3_auditoria_sla_horario_habil PASSED [ 16%]
+tests/test_spec_003_lifecycle_sla.py::test_bdd_escenario_4_sla_inexistente_404_y_tiempo_anterior_422 PASSED [ 17%]
+tests/test_spec_003_lifecycle_sla.py::test_bdd_escenario_5_paridad_cli_create_y_sla PASSED [ 19%]
+tests/test_spec_003_lifecycle_sla.py::test_normalizacion_naive_y_aware_dan_el_mismo_sla PASSED [ 20%]
+tests/test_spec_004_runtime_health.py::test_bdd_escenario_1_health_operativo_api PASSED [ 21%]
+tests/test_spec_004_runtime_health.py::test_bdd_escenario_1_health_operativo_cli PASSED [ 22%]
+tests/test_spec_004_runtime_health.py::test_bdd_escenario_2_health_503_con_doble_de_prueba PASSED [ 23%]
+tests/test_spec_004_runtime_health.py::test_bdd_escenario_2_health_cli_sale_con_1_si_la_base_no_responde PASSED [ 25%]
+tests/test_spec_004_runtime_health.py::test_postgres_inalcanzable_se_reporta_en_menos_de_5_segundos PASSED [ 26%]
+tests/test_spec_004_runtime_health.py::test_bdd_escenario_3_seleccion_de_motor_por_database_url[None-SQLiteIncidentRepository] PASSED [ 27%]
+tests/test_spec_004_runtime_health.py::test_bdd_escenario_3_seleccion_de_motor_por_database_url[-SQLiteIncidentRepository] PASSED [ 28%]
+tests/test_spec_004_runtime_health.py::test_bdd_escenario_3_seleccion_de_motor_por_database_url[sqlite:///:memory:-SQLiteIncidentRepository] PASSED [ 29%]
+tests/test_spec_004_runtime_health.py::test_bdd_escenario_3_seleccion_de_motor_por_database_url[postgresql://u:p@db:5432/incidentops-PostgresIncidentRepository] PASSED [ 30%]
+tests/test_spec_004_runtime_health.py::test_bdd_escenario_3_seleccion_de_motor_por_database_url[postgres://u:p@db:5432/incidentops-PostgresIncidentRepository] PASSED [ 32%]
+tests/test_spec_004_runtime_health.py::test_bdd_escenario_3_esquema_no_soportado_falla_al_arrancar PASSED [ 33%]
+tests/test_spec_004_runtime_health.py::test_ambos_adaptadores_exponen_exactamente_las_operaciones_del_puerto PASSED [ 34%]
+tests/test_spec_004_runtime_health.py::test_contrato_postgres_real_paridad_temporal_y_duplicados SKIPPED [ 35%]
+tests/test_spec_004_runtime_health.py::test_bdd_escenario_4_estructura_de_archivos_docker PASSED [ 36%]
+tests/test_spec_005_triage_agent.py::test_bdd_escenario_1_triaje_agentico_de_reporte_parafraseado PASSED [ 38%]
+tests/test_spec_005_triage_agent.py::test_motor_de_reglas_falla_ese_mismo_reporte PASSED [ 39%]
+tests/test_spec_005_triage_agent.py::test_bdd_escenario_2_enriquecimiento_con_historial_similar PASSED [ 40%]
+tests/test_spec_005_triage_agent.py::test_historial_vacio_o_caido_no_aborta_la_clasificacion PASSED [ 41%]
+tests/test_spec_005_triage_agent.py::test_bdd_escenario_3_respaldo_automatico_ante_fallo_o_salida_invalida[timeout] PASSED [ 42%]
+tests/test_spec_005_triage_agent.py::test_bdd_escenario_3_respaldo_automatico_ante_fallo_o_salida_invalida[cuota] PASSED [ 44%]
+tests/test_spec_005_triage_agent.py::test_bdd_escenario_3_respaldo_automatico_ante_fallo_o_salida_invalida[severidad] PASSED [ 45%]
+tests/test_spec_005_triage_agent.py::test_bdd_escenario_3_respaldo_automatico_ante_fallo_o_salida_invalida[componente] PASSED [ 46%]
+tests/test_spec_005_triage_agent.py::test_bdd_escenario_3_respaldo_automatico_ante_fallo_o_salida_invalida[equipo] PASSED [ 47%]
+tests/test_spec_005_triage_agent.py::test_bdd_escenario_3_respaldo_automatico_ante_fallo_o_salida_invalida[clave-formato] PASSED [ 48%]
+tests/test_spec_005_triage_agent.py::test_bdd_escenario_3_respaldo_automatico_ante_fallo_o_salida_invalida[clave-prefijo] PASSED [ 50%]
+tests/test_spec_005_triage_agent.py::test_bdd_escenario_3_sin_gemini_api_key_degrada_al_motor_de_reglas PASSED [ 51%]
+tests/test_spec_005_triage_agent.py::test_respaldo_conserva_los_ids_recuperados_del_historial PASSED [ 52%]
+tests/test_spec_005_triage_agent.py::test_bdd_escenario_4_entradas_vacias_se_rechazan_sin_invocar_agente PASSED [ 53%]
+tests/test_spec_005_triage_agent.py::test_bdd_escenario_5_paridad_rest_cli_y_mcp PASSED [ 54%]
+tests/test_spec_005_triage_agent.py::test_clasificadores_cumplen_el_puerto_y_servicio_sin_clasificador_conserva_heuristic PASSED [ 55%]
+tests/test_spec_005_triage_agent.py::test_factory_inyecta_agente_solo_con_clave PASSED [ 57%]
+tests/test_week3_mcp_and_dedup_agent.py::test_mcp_registra_las_herramientas_con_docstrings_detallados PASSED [ 58%]
+tests/test_week3_mcp_and_dedup_agent.py::test_mcp_tools_delegan_en_incident_service_con_la_misma_json_que_la_cli PASSED [ 59%]
+tests/test_week3_mcp_and_dedup_agent.py::test_mcp_traduce_errores_de_aplicacion_a_tool_errors_controlados PASSED [ 60%]
+tests/test_week3_mcp_and_dedup_agent.py::test_mcp_call_tool_por_protocolo_devuelve_contenido_estructurado PASSED [ 61%]
+tests/test_week3_mcp_and_dedup_agent.py::test_heuristica_lexica_no_detecta_duplicado_parafraseado PASSED [ 63%]
+tests/test_week3_mcp_and_dedup_agent.py::test_agente_detecta_duplicado_parafraseado_3101_vs_3102 PASSED [ 64%]
+tests/test_week3_mcp_and_dedup_agent.py::test_agente_rechaza_falso_positivo_semantico_de_redis PASSED [ 65%]
+tests/test_week3_mcp_and_dedup_agent.py::test_cortocircuito_sin_candidatos_no_llama_al_llm PASSED [ 66%]
+tests/test_week3_mcp_and_dedup_agent.py::test_fallback_heuristico_si_falla_el_llm_o_el_store PASSED [ 67%]
+tests/test_week3_mcp_and_dedup_agent.py::test_mcp_create_incident_y_search_similar_incidents_con_agente PASSED [ 69%]
+tests/test_week3_mcp_and_dedup_agent.py::test_search_similar_incidents_errores_controlados PASSED [ 70%]
+tests/test_week3_mcp_and_dedup_agent.py::test_factory_sin_clave_o_con_sqlite_usa_detector_heuristico PASSED [ 71%]
+tests/test_week4_dedup_evals.py::test_load_seed_corpus_carga_8_incidentes_sin_los_duplicados_reservados PASSED [ 72%]
+tests/test_week4_dedup_evals.py::test_seed_eval_corpus_con_repositorio_y_store_en_memoria PASSED [ 73%]
+tests/test_week4_dedup_evals.py::test_resolve_eval_database_url_acepta_db_eval PASSED [ 75%]
+tests/test_week4_dedup_evals.py::test_resolve_eval_database_url_rechaza_urls_peligrosas[vacia] PASSED [ 76%]
+tests/test_week4_dedup_evals.py::test_resolve_eval_database_url_rechaza_urls_peligrosas[espacios] PASSED [ 77%]
+tests/test_week4_dedup_evals.py::test_resolve_eval_database_url_rechaza_urls_peligrosas[base-operativa] PASSED [ 78%]
+tests/test_week4_dedup_evals.py::test_resolve_eval_database_url_rechaza_urls_peligrosas[no-postgres] PASSED [ 79%]
+tests/test_week4_dedup_evals.py::test_resolve_eval_database_url_rechaza_urls_peligrosas[igual-a-database-url] PASSED [ 80%]
+tests/test_week4_dedup_evals.py::test_golden_dataset_tiene_8_casos_validos_y_balanceados PASSED [ 82%]
+tests/test_week4_dedup_evals.py::test_predict_fn_recibe_las_4_llaves_de_inputs PASSED [ 83%]
+tests/test_week4_dedup_evals.py::test_duplicate_decision_exact_yes_y_no PASSED [ 84%]
+tests/test_week4_dedup_evals.py::test_short_circuit_strategy_yes_y_no PASSED [ 85%]
+tests/test_week4_dedup_evals.py::test_build_dedup_rationale_judge_sin_red PASSED [ 86%]
+tests/test_week4_dedup_evals.py::test_build_dedup_rationale_judge_lee_gemini_judge_model PASSED [ 88%]
+tests/test_week4_dedup_evals.py::test_render_experiment_markdown_tabla_y_detalle PASSED [ 89%]
+tests/test_week4_triage_evals.py::test_bdd_escenario_1_golden_dataset_estructuralmente_valido PASSED [ 90%]
+tests/test_week4_triage_evals.py::test_casos_del_corpus_conservan_su_id_para_evitar_fuga_del_historial PASSED [ 91%]
+tests/test_week4_triage_evals.py::test_bdd_escenario_2_exactitud_de_severidad_y_equipo PASSED [ 92%]
+tests/test_week4_triage_evals.py::test_bdd_escenario_3_contrato_del_dominio_y_estrategia PASSED [ 94%]
+tests/test_week4_triage_evals.py::test_bdd_escenario_4_juez_configurable_y_offline PASSED [ 95%]
+tests/test_week4_triage_evals.py::test_bdd_escenario_5_corridas_y_predict_fn_con_dobles PASSED [ 96%]
+tests/test_week4_triage_evals.py::test_scorers_deterministas_devuelven_feedback_con_rationale[scorer_fn0] PASSED [ 97%]
+tests/test_week4_triage_evals.py::test_scorers_deterministas_devuelven_feedback_con_rationale[scorer_fn1] PASSED [ 98%]
+tests/test_week4_triage_evals.py::test_scorers_deterministas_devuelven_feedback_con_rationale[scorer_fn2] PASSED [100%]
+
+============================== warnings summary ===============================
+tests/test_week4_dedup_evals.py::test_duplicate_decision_exact_yes_y_no
+  D:\Sebas\Maestria\Ingeniería de Software Asistida por IA\week-4\incidentops\.venv\Lib\site-packages\mlflow\store\tracking\sqlalchemy_store.py:357: SADeprecationWarning: The ``noload`` loader strategy is deprecated and will be removed in a future release.  This option produces incorrect results by returning ``None`` for related items. (deprecated since: 2.1)
+    sqlalchemy.orm.configure_mappers()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================== 83 passed, 1 skipped, 1 warning in 16.98s ==================
