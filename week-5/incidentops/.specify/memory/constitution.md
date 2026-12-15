@@ -1,10 +1,10 @@
 <!--
 Sync Impact Report
-- Version change: 2.0.0 → 2.1.0 (MINOR: principio nuevo VII por ADR-006)
-- Principios añadidos: VII. Evaluación Sistemática y Aislada de Agentes
-- Secciones modificadas: Restricciones Tecnológicas (+ mlflow, perfil eval), Flujo de Desarrollo (+ paso de evals)
+- Version change: 2.1.0 → 2.2.0 (MINOR: principio nuevo VIII por ADR-007)
+- Principios añadidos: VIII. Seguridad de Agentes y Fronteras (defensa en profundidad en adaptadores)
+- Secciones modificadas: Restricciones Tecnológicas (+ ruff S, contenedor no-root), Flujo de Desarrollo (+ quality gate CI)
 - Secciones eliminadas: ninguna
-- Fuentes: docs/adr/006-plataforma-evaluacion-agentes-mlflow.md
+- Fuentes: docs/adr/007-estrategia-seguridad-y-guardrails-en-adaptadores.md
 - TODOs diferidos: ninguno
 -->
 # IncidentOps Constitution
@@ -98,6 +98,25 @@ Ninguna tarea se considera terminada si `uv run ruff check src/` o `uv run pytes
   MLflow) y el juez MUST auditarse periódicamente contra veredictos humanos (matriz de confusión y
   acuerdo ajustado al azar).
 
+### VIII. Seguridad de Agentes y Fronteras (ADR-007)
+
+- **Pureza del dominio**: `src/domain/` MUST NOT contener lógica de prompts, guardrails ni detección de
+  inyección. Los guardrails viven en `src/adapters/outbound/agent_guardrails.py`, junto a los agentes.
+- **Contenido no confiable delimitado**: todo texto externo (reportes, títulos, incidentes recuperados del
+  índice semántico) que llegue a un LLM MUST sanearse y envolverse en etiquetas `<untrusted_...>` que el
+  prompt de sistema declare como datos; toda respuesta MCP con textos de usuarios MUST incluir
+  `untrusted_content_warning`.
+- **Guardias deterministas**: la decisión de un agente (y de su ruta de respaldo) MUST pasar por una
+  guardia determinista que impida que una directiva maliciosa la altere; las instrucciones al modelo no son
+  la única barrera.
+- **Mínimo privilegio por defecto**: la escritura MCP MUST poder deshabilitarse (`INCIDENTOPS_MCP_READONLY`),
+  la API MUST soportar autenticación opcional por `X-API-Key`, límites de tamaño de entrada y errores sin
+  detalles internos, y el contenedor MUST ejecutarse sin privilegios de root.
+- **Compuertas de calidad y seguridad en CI**: cada cambio MUST pasar `ruff check`, `ruff check --select S`
+  sobre `src/`, pytest con cobertura ≥ 80 % de `src/domain` y `src/application`, y validación de Compose.
+  Cada control de seguridad MUST tener pruebas negativas offline y un eval adversarial con controles
+  benignos que mida el bloqueo excesivo.
+
 ## Restricciones Tecnológicas
 
 - Python `>=3.10` gestionado exclusivamente con `uv` (`uv add`, `uv run`, `uv.lock` versionado).
@@ -108,6 +127,8 @@ Ninguna tarea se considera terminada si `uv run ruff check src/` o `uv run pytes
   bloquea en `src/domain/` y `src/application/`.
 - Evaluación (ADR-006): `mlflow` solo en `evals/`; servicios `db-eval` (pgvector) y `mlflow`
   (`ghcr.io/mlflow/mlflow:v3.18.0`) bajo el perfil `eval` de Docker Compose.
+- Seguridad (ADR-007): análisis estático con Ruff `S` (flake8-bandit) limpio en `src/`; SQL siempre estático y
+  parametrizado; imagen Docker con usuario sin privilegios; trazas opt-in (`MLFLOW_TRACING_ENABLED`).
 - Runtime de producción: Docker Compose con servicios `api` (`python:3.12-slim` + `uv`) y `db`
   (`postgres:16-alpine`, volumen persistente); la suite de pruebas MUST seguir ejecutándose sin Docker.
 - Toda dependencia nueva MUST estar justificada por un spec, plan o ADR aprobado.
@@ -121,6 +142,7 @@ Ninguna tarea se considera terminada si `uv run ruff check src/` o `uv run pytes
    requisitos inventados fuera de esta Constitución).
 4. Todo cambio en un agente (prompt, modelo, umbral) se compara contra su línea base con la suite de
    `evals/` antes de aceptarse.
+5. Todo push y pull request a `main` pasa el *quality gate* de `.github/workflows/ci.yml`.
 
 ## Governance
 
@@ -130,4 +152,4 @@ de principios; MINOR: principio o sección nuevos o ampliados; PATCH: redacción
 `plan.md` vigentes. Cada `/speckit.plan` y `/speckit.analyze` MUST verificar el cumplimiento de
 estos principios. La guía operativa del agente está en `AGENTS.md`.
 
-**Version**: 2.1.0 | **Ratified**: 2026-11-24 | **Last Amended**: 2026-12-10
+**Version**: 2.2.0 | **Ratified**: 2026-11-24 | **Last Amended**: 2026-12-15
