@@ -10,3 +10,8 @@ venv/
 
 # Reportes temporales de evaluación (Semana 4)
 evals/*_report.md
+
+# Artefactos de cobertura (pytest-cov)
+.coverage
+.coverage.*
+htmlcov/

@@ -5,6 +5,7 @@ consultas filtradas en SQL con `INNER JOIN sla_policies` e índices compuestos.
 Las fechas se guardan como texto ISO 8601.
 """
 
+import json
 import sqlite3
 from datetime import datetime
 from typing import Optional
@@ -13,9 +14,26 @@ from src.domain.models import OPEN_STATUSES, Incident
 from src.domain.sla_calculator import SLA_POLICY_TABLE
 
 ACTIVE_STATUSES = ("OPEN", "IN_PROGRESS")
-_COLUMNS = (
-    "incident_id, title, component, severity, status, created_at, resolved_at, "
-    "recommended_team, duplicate_group_key"
+# SQL estático y parametrizado (Spec 007, ruff S608): ninguna consulta se arma con f-strings.
+_UPSERT_INCIDENT_SQL = """
+    INSERT INTO incidents (incident_id, title, component, severity, status, created_at, resolved_at, recommended_team, duplicate_group_key)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(incident_id) DO UPDATE SET
+        title = excluded.title,
+        component = excluded.component,
+        severity = excluded.severity,
+        status = excluded.status,
+        created_at = excluded.created_at,
+        resolved_at = excluded.resolved_at,
+        recommended_team = excluded.recommended_team,
+        duplicate_group_key = excluded.duplicate_group_key
+"""
+_GET_INCIDENT_SQL = "SELECT incident_id, title, component, severity, status, created_at, resolved_at, recommended_team, duplicate_group_key FROM incidents WHERE incident_id = ?"
+# Los estados abiertos viajan como un único parámetro JSON (json_each): sin placeholders dinámicos.
+_FIND_OPEN_DUPLICATES_SQL = (
+    "SELECT incident_id, title, component, severity, status, created_at, resolved_at, recommended_team, duplicate_group_key FROM incidents "
+    "WHERE duplicate_group_key = ? AND status IN (SELECT value FROM json_each(?)) "
+    "AND incident_id <> ? ORDER BY created_at, incident_id"
 )
 
 
@@ -100,19 +118,7 @@ class SQLiteIncidentRepository:
 
     def save_incident(self, incident: Incident) -> None:
         self.conn.execute(
-            f"""
-            INSERT INTO incidents ({_COLUMNS})
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT(incident_id) DO UPDATE SET
-                title = excluded.title,
-                component = excluded.component,
-                severity = excluded.severity,
-                status = excluded.status,
-                created_at = excluded.created_at,
-                resolved_at = excluded.resolved_at,
-                recommended_team = excluded.recommended_team,
-                duplicate_group_key = excluded.duplicate_group_key
-            """,
+            _UPSERT_INCIDENT_SQL,
             (
                 incident.incident_id,
                 incident.title,
@@ -128,20 +134,15 @@ class SQLiteIncidentRepository:
         self.conn.commit()
 
     def get_incident(self, incident_id: str) -> Optional[Incident]:
-        row = self.conn.execute(
-            f"SELECT {_COLUMNS} FROM incidents WHERE incident_id = ?", (incident_id,)
-        ).fetchone()
+        row = self.conn.execute(_GET_INCIDENT_SQL, (incident_id,)).fetchone()
         return self._row_to_incident(row) if row else None
 
     def find_open_duplicates(
         self, duplicate_group_key: str, exclude_incident_id: Optional[str] = None
     ) -> list[Incident]:
-        placeholders = ", ".join("?" for _ in OPEN_STATUSES)
         rows = self.conn.execute(
-            f"SELECT {_COLUMNS} FROM incidents "
-            f"WHERE duplicate_group_key = ? AND status IN ({placeholders}) "
-            "AND incident_id <> ? ORDER BY created_at, incident_id",
-            (duplicate_group_key, *OPEN_STATUSES, exclude_incident_id or ""),
+            _FIND_OPEN_DUPLICATES_SQL,
+            (duplicate_group_key, json.dumps(list(OPEN_STATUSES)), exclude_incident_id or ""),
         ).fetchall()
         return [self._row_to_incident(row) for row in rows]
 

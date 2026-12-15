@@ -18,9 +18,25 @@ from src.domain.sla_calculator import SLA_POLICY_TABLE
 
 ACTIVE_STATUSES = ("OPEN", "IN_PROGRESS")
 CONNECT_TIMEOUT_SECONDS = 3
-_COLUMNS = (
-    "incident_id, title, component, severity, status, created_at, resolved_at, "
-    "recommended_team, duplicate_group_key"
+# SQL estático y parametrizado (Spec 007, ruff S608): ninguna consulta se arma con f-strings.
+_UPSERT_INCIDENT_SQL = """
+    INSERT INTO incidents (incident_id, title, component, severity, status, created_at, resolved_at, recommended_team, duplicate_group_key)
+    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+    ON CONFLICT (incident_id) DO UPDATE SET
+        title = EXCLUDED.title,
+        component = EXCLUDED.component,
+        severity = EXCLUDED.severity,
+        status = EXCLUDED.status,
+        created_at = EXCLUDED.created_at,
+        resolved_at = EXCLUDED.resolved_at,
+        recommended_team = EXCLUDED.recommended_team,
+        duplicate_group_key = EXCLUDED.duplicate_group_key
+"""
+_GET_INCIDENT_SQL = "SELECT incident_id, title, component, severity, status, created_at, resolved_at, recommended_team, duplicate_group_key FROM incidents WHERE incident_id = %s"
+_FIND_OPEN_DUPLICATES_SQL = (
+    "SELECT incident_id, title, component, severity, status, created_at, resolved_at, recommended_team, duplicate_group_key FROM incidents "
+    "WHERE duplicate_group_key = %s AND status = ANY(%s) AND incident_id <> %s "
+    "ORDER BY created_at, incident_id"
 )
 _SCHEMA = (
     """
@@ -110,19 +126,7 @@ class PostgresIncidentRepository:
         with self._connect() as conn:
             self._ensure_schema(conn)
             conn.execute(
-                f"""
-                INSERT INTO incidents ({_COLUMNS})
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
-                ON CONFLICT (incident_id) DO UPDATE SET
-                    title = EXCLUDED.title,
-                    component = EXCLUDED.component,
-                    severity = EXCLUDED.severity,
-                    status = EXCLUDED.status,
-                    created_at = EXCLUDED.created_at,
-                    resolved_at = EXCLUDED.resolved_at,
-                    recommended_team = EXCLUDED.recommended_team,
-                    duplicate_group_key = EXCLUDED.duplicate_group_key
-                """,
+                _UPSERT_INCIDENT_SQL,
                 (
                     incident.incident_id,
                     incident.title,
@@ -137,18 +141,14 @@ class PostgresIncidentRepository:
             )
 
     def get_incident(self, incident_id: str) -> Optional[Incident]:
-        found = self._fetch_all(
-            f"SELECT {_COLUMNS} FROM incidents WHERE incident_id = %s", (incident_id,)
-        )
+        found = self._fetch_all(_GET_INCIDENT_SQL, (incident_id,))
         return found[0] if found else None
 
     def find_open_duplicates(
         self, duplicate_group_key: str, exclude_incident_id: Optional[str] = None
     ) -> list[Incident]:
         return self._fetch_all(
-            f"SELECT {_COLUMNS} FROM incidents "
-            "WHERE duplicate_group_key = %s AND status = ANY(%s) AND incident_id <> %s "
-            "ORDER BY created_at, incident_id",
+            _FIND_OPEN_DUPLICATES_SQL,
             (duplicate_group_key, list(OPEN_STATUSES), exclude_incident_id or ""),
         )
 

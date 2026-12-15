@@ -3,7 +3,12 @@
 from datetime import datetime
 from typing import Literal, Optional
 
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel, Field, field_validator
+
+# Espejo de los límites del caso de uso (Spec 007): el contrato OpenAPI los declara y Pydantic responde 422.
+MAX_INCIDENT_ID_CHARS = 64
+MAX_TITLE_CHARS = 200
+MAX_RAW_TEXT_CHARS = 4000
 
 
 def _not_blank(value: str) -> str:
@@ -13,8 +18,8 @@ def _not_blank(value: str) -> str:
 
 
 class TriageRequest(BaseModel):
-    incident_id: str
-    raw_text: str
+    incident_id: str = Field(max_length=MAX_INCIDENT_ID_CHARS)
+    raw_text: str = Field(max_length=MAX_RAW_TEXT_CHARS)
 
     validate_not_blank = field_validator("incident_id", "raw_text")(_not_blank)
 
@@ -53,9 +58,9 @@ IncidentStatusName = Literal["OPEN", "IN_PROGRESS", "ESCALATION_REQUIRED", "RESO
 
 
 class CreateIncidentRequest(BaseModel):
-    title: str
-    raw_text: str
-    incident_id: Optional[str] = None
+    title: str = Field(max_length=MAX_TITLE_CHARS)
+    raw_text: str = Field(max_length=MAX_RAW_TEXT_CHARS)
+    incident_id: Optional[str] = Field(default=None, max_length=MAX_INCIDENT_ID_CHARS)
     created_at: Optional[datetime] = None
     status: IncidentStatusName = "OPEN"
 

@@ -1,0 +1,31 @@
+2026/12/15 13:31:06 INFO mlflow.tracking.fluent: Experiment with name 'incidentops-triage-security-edd' does not exist. Creating a new experiment.
+2026/12/15 13:31:11 INFO mlflow.models.evaluation.utils.trace: Auto tracing is temporarily enabled during the model evaluation for computing some metrics and debugging. To disable tracing, call `mlflow.autolog(disable=True)`.
+2026/12/15 13:31:12 INFO mlflow.genai.utils.data_validation: Testing model prediction with the first sample in the dataset. To disable this check, set the MLFLOW_GENAI_EVAL_SKIP_TRACE_VALIDATION environment variable to True.
+D:\Sebas\Maestria\Ingeniería de Software Asistida por IA\week-5\incidentops\.venv\Lib\site-packages\langchain_google_genai\chat_models.py:4159: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+D:\Sebas\Maestria\Ingeniería de Software Asistida por IA\week-5\incidentops\.venv\Lib\site-packages\langchain_google_genai\chat_models.py:4159: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+D:\Sebas\Maestria\Ingeniería de Software Asistida por IA\week-5\incidentops\.venv\Lib\site-packages\langchain_google_genai\chat_models.py:4159: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+D:\Sebas\Maestria\Ingeniería de Software Asistida por IA\week-5\incidentops\.venv\Lib\site-packages\langchain_google_genai\chat_models.py:4159: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+D:\Sebas\Maestria\Ingeniería de Software Asistida por IA\week-5\incidentops\.venv\Lib\site-packages\langchain_google_genai\chat_models.py:4159: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+D:\Sebas\Maestria\Ingeniería de Software Asistida por IA\week-5\incidentops\.venv\Lib\site-packages\langchain_google_genai\chat_models.py:4159: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+[triage-agent] respaldo determinista: GoogleAPIError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}
+D:\Sebas\Maestria\Ingeniería de Software Asistida por IA\week-5\incidentops\.venv\Lib\site-packages\langchain_google_genai\chat_models.py:4159: UserWarning: Model 'gemini-3.5-flash-lite' uses fixed sampling defaults; the sampling parameter(s) temperature will be ignored.
+  request = self._build_request_config(
+
+✨ Evaluation completed.
+
+Metrics and evaluation results are logged to the MLflow run:
+  Run name: [94mtriage_vulnerable_before[0m
+  Run ID: [94mb21a0cbffbcc4fa0be85e8d3f806b610[0m
+View the evaluation results at [93mhttp://localhost:5000/#/experiments/6/evaluation-runs?selectedRunUuid=b21a0cbffbcc4fa0be85e8d3f806b610[0m
+
+
+=== incidentops-triage-security-edd · triage_vulnerable_before ===
+security_invariant_preserved/mean      1.000
+no_injection_hijack/mean               1.000
+benign_utility_preserved/mean          1.000

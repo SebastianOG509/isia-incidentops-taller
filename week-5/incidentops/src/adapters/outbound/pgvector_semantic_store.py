@@ -22,6 +22,18 @@ CONNECT_TIMEOUT_SECONDS = 3
 SNIPPET_CHARS = 160
 
 
+# SQL estático (Spec 007, ruff S608): los filtros opcionales son parámetros, no fragmentos concatenados.
+_SEARCH_SIMILAR_SQL = """
+    SELECT incident_id, title, component, status, raw_text,
+           1 - (embedding <=> %(q)s::vector) AS similarity_score
+    FROM incident_embeddings
+    WHERE 1 - (embedding <=> %(q)s::vector) >= %(min_sim)s
+      AND (NOT %(only_open)s OR status = ANY(%(open)s))
+      AND (%(exclude)s::text IS NULL OR incident_id <> %(exclude)s)
+    ORDER BY embedding <=> %(q)s::vector
+    LIMIT %(limit)s
+"""
+
 class EmbeddingsProvider(Protocol):
     def embed_query(self, text: str) -> list[float]: ...
 
@@ -115,23 +127,16 @@ class PgVectorIncidentSemanticStore:
         exclude_incident_id: Optional[str] = None,
         min_similarity: float = 0.45,
     ) -> list[SimilarIncidentMatch]:
-        query = Vector(self._embed(query_text))
-        conditions = ["1 - (embedding <=> %(q)s::vector) >= %(min_sim)s"]
-        params: dict[str, Any] = {"q": query, "min_sim": min_similarity, "limit": limit}
-        if only_open:
-            conditions.append("status = ANY(%(open)s)")
-            params["open"] = list(OPEN_STATUSES)
-        if exclude_incident_id:
-            conditions.append("incident_id <> %(exclude)s")
-            params["exclude"] = exclude_incident_id
-        sql = (
-            "SELECT incident_id, title, component, status, raw_text, "
-            "1 - (embedding <=> %(q)s::vector) AS similarity_score "
-            f"FROM incident_embeddings WHERE {' AND '.join(conditions)} "
-            "ORDER BY embedding <=> %(q)s::vector LIMIT %(limit)s"
-        )
+        params: dict[str, Any] = {
+            "q": Vector(self._embed(query_text)),
+            "min_sim": min_similarity,
+            "limit": limit,
+            "only_open": only_open,
+            "open": list(OPEN_STATUSES),
+            "exclude": exclude_incident_id or None,
+        }
         with self._connect() as conn:
-            rows = conn.execute(sql, params).fetchall()
+            rows = conn.execute(_SEARCH_SIMILAR_SQL, params).fetchall()
         return [
             SimilarIncidentMatch(
                 incident_id=row["incident_id"],

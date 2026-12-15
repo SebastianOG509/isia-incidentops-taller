@@ -7,6 +7,7 @@ La guía menciona `RepositoryNotConfiguredError`; en IncidentOps el equivalente 
 """
 
 import json
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -96,6 +97,17 @@ def test_autoverificacion_adr_002_del_dominio_pasa_sus_11_casos(capsys):
     assert "OK: 11 casos verificados." in capsys.readouterr().out
 
 
+def test_autoverificacion_sla_falla_explicitamente_si_el_calculo_se_desvia(monkeypatch):
+    """Spec 007 (S101): la verificación usa `raise` explícito, así que sigue fallando aun con `python -O`."""
+    real = sla_calculator.evaluate_sla_status
+    monkeypatch.setattr(
+        sla_calculator, "evaluate_sla_status",
+        lambda incident, reference_time: replace(real(incident, reference_time=reference_time), is_breached=None),
+    )
+    with pytest.raises(AssertionError, match="esperado"):
+        sla_calculator._run_verification()
+
+
 # --- triage_rules: todas las reglas, normalización y regla genérica -----------------------
 def test_las_10_clasificaciones_de_referencia_coinciden_con_el_consenso():
     samples = json.loads(triage_rules.SAMPLE_DATA_PATH.read_text(encoding="utf-8"))
@@ -116,6 +128,20 @@ def test_normalizacion_elimina_tildes_para_reconocer_senales():
 def test_auditoria_del_motor_de_triaje_pasa_10_de_10(capsys):
     triage_rules._run_triage_audit()
     assert "OK: 10/10" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("attribute", "value", "message"),
+    [
+        ("EXPECTED_TRIAGE", {}, "no coincide con los IDs"),
+        ("EXPECTED_TRIAGE", {**EXPECTED_TRIAGE, "INC-1001": ("P3", "Platform-SRE")}, "INC-1001: esperado"),
+        ("EXPECTED_DUPLICATE_GROUPS", set(), "Duplicados inesperados"),
+    ],
+)
+def test_auditoria_de_triaje_falla_explicitamente_ante_desviaciones(monkeypatch, attribute, value, message):
+    monkeypatch.setattr(triage_rules, attribute, value)
+    with pytest.raises(AssertionError, match=message):
+        triage_rules._run_triage_audit()
 
 
 # --- IncidentService: errores, duplicados y búsqueda semántica ----------------------------

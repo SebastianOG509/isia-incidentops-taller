@@ -233,16 +233,20 @@ def _run_triage_audit() -> None:
         )
 
     by_id = {r.incident_id: r for r in results}
-    assert set(by_id) == set(EXPECTED_TRIAGE), "El dataset no coincide con los IDs esperados"
+    # Verificaciones explícitas (no `assert`: se eliminan con `python -O`; ruff S101).
+    if set(by_id) != set(EXPECTED_TRIAGE):
+        raise AssertionError("El dataset no coincide con los IDs esperados")
     for incident_id, (severity, team) in EXPECTED_TRIAGE.items():
         got = (by_id[incident_id].severity, by_id[incident_id].recommended_team)
-        assert got == (severity, team), f"{incident_id}: esperado {(severity, team)}, obtenido {got}"
+        if got != (severity, team):
+            raise AssertionError(f"{incident_id}: esperado {(severity, team)}, obtenido {got}")
 
     groups: dict[str, set[str]] = defaultdict(set)
     for r in results:
         groups[r.duplicate_group_key].add(r.incident_id)
     detected = {frozenset(ids) for ids in groups.values() if len(ids) > 1}
-    assert detected == EXPECTED_DUPLICATE_GROUPS, f"Duplicados inesperados: {detected}"
+    if detected != EXPECTED_DUPLICATE_GROUPS:
+        raise AssertionError(f"Duplicados inesperados: {detected}")
 
     print("\nOK: 10/10 clasificaciones y grupos de duplicados coinciden con el consenso.")
 

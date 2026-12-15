@@ -131,7 +131,7 @@ def triage_incident(incident_id: str, raw_text: str) -> dict:
           (también se informan en respaldo si la búsqueda funcionó; vacía si no hubo o falló).
 
     Errors:
-        - "422 ValidationError" si incident_id o raw_text están vacíos o solo contienen espacios
+        - "422 ValidationError" si incident_id (máx. 64) o raw_text (máx. 4000 caracteres) exceden su límite, o están vacíos o solo contienen espacios
           (se rechaza antes de invocar al agente).
         - Los fallos del servicio de IA NO son errores: se degradan a strategy "heuristic_fallback".
     """
@@ -175,7 +175,7 @@ def create_incident(
         vacía si no hay).
 
     Errors:
-        - "422 ValidationError" si title o raw_text están vacíos, o created_at no es ISO 8601.
+        - "422 ValidationError" si title o raw_text están vacíos o exceden su límite (incident_id 64, title 200, raw_text 4000 caracteres), o created_at no es ISO 8601.
         - "409 Conflict" si ya existe un incidente con ese incident_id (nunca se sobrescribe).
         - Error de conexión si la base de datos configurada no está disponible.
     """

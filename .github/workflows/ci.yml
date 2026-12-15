@@ -31,6 +31,9 @@ jobs:
       - name: Ruff — estilo y fronteras hexagonales (TID251/TID252)
         run: uv run ruff check src/ evals/ tests/
 
+      - name: Ruff — análisis estático de seguridad (flake8-bandit, Spec 007)
+        run: uv run ruff check --select S src/
+
       - name: Pytest + cobertura del núcleo (>= 80 %)
         env:
           MLFLOW_DISABLE_AGENT_HINT: "1"

@@ -19,5 +19,10 @@ RUN uv sync --frozen --no-dev --no-install-project
 COPY data ./data
 COPY src ./src
 
+# Mínimo privilegio (Spec 007, V4): el proceso no corre como root dentro del contenedor.
+RUN groupadd --system appuser && useradd --system --gid appuser --no-create-home appuser \
+    && chown -R appuser:appuser /app
+USER appuser
+
 EXPOSE 8000
 CMD ["uvicorn", "src.adapters.inbound.api.app:app", "--host", "0.0.0.0", "--port", "8000"]

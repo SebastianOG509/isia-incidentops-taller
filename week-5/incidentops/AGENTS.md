@@ -85,5 +85,8 @@ gratuita (`configure_free_tier_throttling`). Si un runner parece colgado, revisa
 Seguridad (Semana 5): todo contenido externo que llega a un LLM se sanea y se envuelve en `<untrusted_...>`
 (`agent_guardrails.py`); las decisiones del agente pasan por guardias deterministas. `MLFLOW_TRACING_ENABLED=true`
 activa trazas con atributos `guardrail.*` (apagado por defecto). `INCIDENTOPS_MCP_READONLY=true` deshabilita
-`create_incident` en MCP. El CI (`.github/workflows/ci.yml` en la raíz del repo) ejecuta ruff, pytest con cobertura ≥ 80 %
-y `docker compose --profile eval config`.
+`create_incident` en MCP. El triaje aplica `enforce_triage_security_floor` solo si detecta inyección (Spec 007).
+API: `INCIDENTOPS_API_KEY` con valor exige `X-API-Key` en `/api/v1/incidents*` (`/health` público); límites
+`incident_id` 64 / `title` 200 / `raw_text` 4000 en el caso de uso (REST/CLI/MCP). SQL siempre estático y parametrizado;
+nada de `assert` en `src/` (usa `raise`). El CI (`.github/workflows/ci.yml` en la raíz del repo) ejecuta ruff,
+`ruff check --select S src/`, pytest con cobertura ≥ 80 % y `docker compose --profile eval config`.

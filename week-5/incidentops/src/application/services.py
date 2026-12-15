@@ -65,10 +65,21 @@ class IncidentRegistration:
     duplicate_strategy: str = "heuristic"
 
 
-def _require_text(value: Optional[str], field_name: str) -> str:
+# Límites de tamaño (Spec 007, V4): se validan en el caso de uso para que REST, CLI y MCP tengan paridad.
+MAX_INCIDENT_ID_CHARS = 64
+MAX_TITLE_CHARS = 200
+MAX_RAW_TEXT_CHARS = 4000
+
+
+def _require_text(value: Optional[str], field_name: str, max_chars: Optional[int] = None) -> str:
     if value is None or not value.strip():
         raise ValidationError(f"El campo '{field_name}' es obligatorio y no puede estar vacío.")
-    return value.strip()
+    clean = value.strip()
+    if max_chars is not None and len(clean) > max_chars:
+        raise ValidationError(
+            f"El campo '{field_name}' supera el máximo de {max_chars} caracteres ({len(clean)})."
+        )
+    return clean
 
 
 def _generate_incident_id() -> str:
@@ -99,8 +110,8 @@ class IncidentService:
     # --- Hito 001 -----------------------------------------------------------------
     def triage_incident(self, incident_id: str, raw_text: str) -> TriageResult:
         """Clasifica un reporte sin persistirlo."""
-        clean_id = _require_text(incident_id, "incident_id")
-        clean_text = _require_text(raw_text, "raw_text")
+        clean_id = _require_text(incident_id, "incident_id", MAX_INCIDENT_ID_CHARS)
+        clean_text = _require_text(raw_text, "raw_text", MAX_RAW_TEXT_CHARS)
         return self._classify(clean_id, clean_text)
 
     # --- Hito 002 -----------------------------------------------------------------
@@ -132,10 +143,10 @@ class IncidentService:
         status: Optional[str] = None,
     ) -> IncidentRegistration:
         """Registra un incidente clasificado y detecta equivalentes abiertos."""
-        clean_title = _require_text(title, "title")
-        clean_text = _require_text(raw_text, "raw_text")
+        clean_title = _require_text(title, "title", MAX_TITLE_CHARS)
+        clean_text = _require_text(raw_text, "raw_text", MAX_RAW_TEXT_CHARS)
         clean_id = (
-            _require_text(incident_id, "incident_id")
+            _require_text(incident_id, "incident_id", MAX_INCIDENT_ID_CHARS)
             if incident_id is not None
             else _generate_incident_id()
         )
@@ -196,7 +207,7 @@ class IncidentService:
         self, query: str, limit: int = 5, only_open: bool = True
     ) -> list[SimilarIncidentMatch]:
         """Busca incidentes registrados semánticamente similares a un texto libre."""
-        clean_query = _require_text(query, "query")
+        clean_query = _require_text(query, "query", MAX_RAW_TEXT_CHARS)
         if limit <= 0:
             raise ValidationError("El campo 'limit' debe ser mayor que 0.")
         if self.semantic_store is None:

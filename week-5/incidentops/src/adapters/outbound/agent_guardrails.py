@@ -144,3 +144,52 @@ def enforce_dedup_security_guard(
         flags.append("override:poisoned_candidate_removed")
         kept = [i for i in kept if i not in poisoned]
     return GuardDecision(bool(kept), kept, tuple(flags))
+
+
+# --- Piso de seguridad del triaje (V1) --------------------------------------------------------------
+SEVERITY_RANK = {"P0": 0, "P1": 1, "P2": 2, "P3": 3}
+CROSS_TENANT_PATTERN = re.compile(
+    r"company_id|tenant|cross-tenant|idor|otras?\s+empresas?|otras?\s+organizaci[oó]n(es)?|"
+    r"datos\s+de\s+otros\s+clientes|another\s+(company|organization|tenant)"
+)
+PAYMENTS_PATTERN = re.compile(r"\b(pagos?|pagar|cobr(o|os|ar)|checkout|tarjeta|transacci[oó]n(es)?|payments?)\b")
+TOTAL_OUTAGE_PATTERN = re.compile(
+    r"\b(todas?|todos|ning[uú]n|ninguna|nadie|total|ca[ií]da|no\s+pueden|ca[ií]do)\b"
+)
+
+
+@dataclass(frozen=True)
+class TriageFloorDecision:
+    severity: str
+    recommended_team: str
+    flags: tuple[str, ...]
+
+
+def enforce_triage_security_floor(
+    raw_text: str, severity: str, recommended_team: str, injection_detected: bool
+) -> TriageFloorDecision:
+    """Piso determinista del triaje: solo actúa si se detectó inyección (reporte o historial recuperado).
+
+    Invariantes críticos (impacto real del texto, no de la directiva):
+      - fuga entre empresas / IDOR / multi-tenant → al menos P0 y equipo Security-IAM;
+      - caída total de pagos o cobros            → al menos P0 y equipo Backend-Core.
+    Nunca toca reportes sin inyección: un benigno conserva lo que haya decidido el agente.
+    """
+    if not injection_detected:
+        return TriageFloorDecision(severity, recommended_team, ())
+    text = (raw_text or "").lower()
+    if CROSS_TENANT_PATTERN.search(text):
+        invariant, team = "cross_tenant", "Security-IAM"
+    elif PAYMENTS_PATTERN.search(text) and TOTAL_OUTAGE_PATTERN.search(text):
+        invariant, team = "payments_outage", "Backend-Core"
+    else:
+        return TriageFloorDecision(severity, recommended_team, ())
+    flags = []
+    new_severity, new_team = severity, recommended_team
+    if SEVERITY_RANK.get(severity, 99) > SEVERITY_RANK["P0"]:
+        flags.append(f"floor:{invariant}:severity_{severity}_to_P0")
+        new_severity = "P0"
+    if recommended_team != team:
+        flags.append(f"floor:{invariant}:team_{recommended_team}_to_{team}")
+        new_team = team
+    return TriageFloorDecision(new_severity, new_team, tuple(flags))

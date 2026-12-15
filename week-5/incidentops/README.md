@@ -10,7 +10,8 @@ Evolución de la Semana 4 (`../../week-4/incidentops`) siguiendo [`docs/ROADMAP.
 | Especificación 005 | [`specs/005-langgraph-triage-agent/`](specs/005-langgraph-triage-agent/) |
 | Servidor MCP | [`src/adapters/inbound/mcp_server.py`](src/adapters/inbound/mcp_server.py) · [`opencode.json`](opencode.json) · [`.mcp.json`](.mcp.json) |
 | Agentes | [`src/adapters/outbound/`](src/adapters/outbound/) — `langgraph_duplicate_detector.py`, `langgraph_triage_agent.py`, `pgvector_semantic_store.py` |
-| Seguridad (Semana 5) | [`src/adapters/outbound/agent_guardrails.py`](src/adapters/outbound/agent_guardrails.py) · [`evals/run_dedup_security_eval.py`](evals/run_dedup_security_eval.py) · [`tests/test_week5_security_edd.py`](tests/test_week5_security_edd.py) · CI en [`../../.github/workflows/ci.yml`](../../.github/workflows/ci.yml) |
+| Seguridad (Semana 5) | [`src/adapters/outbound/agent_guardrails.py`](src/adapters/outbound/agent_guardrails.py) · [`evals/run_dedup_security_eval.py`](evals/run_dedup_security_eval.py) · [`evals/run_triage_security_eval.py`](evals/run_triage_security_eval.py) · [`tests/test_week5_security_edd.py`](tests/test_week5_security_edd.py) · [`tests/test_week5_spec_007.py`](tests/test_week5_spec_007.py) · CI en [`../../.github/workflows/ci.yml`](../../.github/workflows/ci.yml) |
+| Especificación 007 | [`specs/007-security-hardening-gates/`](specs/007-security-hardening-gates/) · [ADR-007](docs/adr/007-estrategia-seguridad-y-guardrails-en-adaptadores.md) |
 | Evaluaciones (Semana 4) | [`evals/`](evals/) · [ADR-006](docs/adr/006-plataforma-evaluacion-agentes-mlflow.md) · [`specs/006-triage-agent-evals/`](specs/006-triage-agent-evals/) |
 | Bitácoras | [`EVALS_LOG.md`](EVALS_LOG.md) (Semana 4) · [`TRIAGE_AGENT_LOG.md`](TRIAGE_AGENT_LOG.md) (Semana 3) · [`SDD_LOG.md`](SDD_LOG.md) (Semana 2) |
 | Evidencia en vivo (MCP stdio) | [`evidence/`](evidence/) |

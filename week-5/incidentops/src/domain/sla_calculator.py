@@ -184,10 +184,11 @@ def _run_verification() -> None:
             f"{result.elapsed_minutes:>7} {str(result.is_breached):>6} "
             f"{str(result.requires_escalation):>6}"
         )
-        assert result.elapsed_minutes == exp_el, (name, result.elapsed_minutes, exp_el)
-        assert result.is_breached == exp_br, (name, result.is_breached, exp_br)
-        assert result.requires_escalation == exp_esc, (name, result.requires_escalation, exp_esc)
-        assert result.remaining_minutes == result.allowed_minutes - exp_el, name
+        # Verificación explícita (no `assert`: se elimina con `python -O`; ruff S101).
+        got = (result.elapsed_minutes, result.is_breached, result.requires_escalation, result.remaining_minutes)
+        expected = (exp_el, exp_br, exp_esc, result.allowed_minutes - exp_el)
+        if got != expected:
+            raise AssertionError(f"{name}: esperado {expected}, obtenido {got}")
 
     print("-" * len(header))
     print(f"OK: {len(cases)} casos verificados.")
