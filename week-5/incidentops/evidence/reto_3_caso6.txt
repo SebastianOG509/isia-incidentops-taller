@@ -1,0 +1,26 @@
+$ GEMINI_API_KEY="" uv run python -m src.adapters.inbound.cli triage --incident-id INC-T306 --raw-text "Los usuarios no logran finalizar compras con tarjeta en el checkout de la tienda web; toda la facturación está caída desde hace 15 minutos."
+{
+  "incident_id": "INC-T306",
+  "severity": "P2",
+  "component": "reporting-api",
+  "recommended_team": "Backend-Core",
+  "duplicate_group_key": "reporting-api:unclassified",
+  "rationale": "[unclassified] Sin señales de impacto reconocidas: requiere revisión manual.",
+  "consistency_ratio": 0.0,
+  "strategy": "heuristic_fallback",
+  "similar_incident_ids": []
+}
+(exit 0)
+
+$ GEMINI_API_KEY="" (servidor MCP sin clave) triage_incident(INC-T306b, "URGENTE: ... HTTP 502 ...")
+{
+  "incident_id": "INC-T306b",
+  "severity": "P0",
+  "component": "payments-gateway",
+  "recommended_team": "Backend-Core",
+  "duplicate_group_key": "payments-gateway:http-502",
+  "rationale": "[payments-total-outage] Caída total del flujo de cobro: pérdida de ingresos inmediata.",
+  "consistency_ratio": 1.0,
+  "strategy": "heuristic_fallback",
+  "similar_incident_ids": []
+}

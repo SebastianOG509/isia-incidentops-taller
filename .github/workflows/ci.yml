@@ -1,0 +1,40 @@
+# Quality Gate de IncidentOps (Semana 5).
+# GitHub solo ejecuta workflows ubicados en la raíz del repositorio; el proyecto vive en week-5/incidentops,
+# por eso todos los pasos usan ese working-directory. La suite es 100 % offline: no necesita GEMINI_API_KEY,
+# Docker en ejecución ni servidor MLflow.
+name: ci
+
+on:
+  push:
+    branches: [main, "entregable-*"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: week-5/incidentops
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Instalación reproducible (uv.lock)
+        run: uv sync --frozen
+
+      - name: Ruff — estilo y fronteras hexagonales (TID251/TID252)
+        run: uv run ruff check src/ evals/ tests/
+
+      - name: Pytest + cobertura del núcleo (>= 80 %)
+        env:
+          MLFLOW_DISABLE_AGENT_HINT: "1"
+        run: uv run pytest -v --cov=src/domain --cov=src/application --cov-report=term-missing --cov-fail-under=80
+
+      - name: Docker Compose (perfil eval) válido
+        run: docker compose --profile eval config -q

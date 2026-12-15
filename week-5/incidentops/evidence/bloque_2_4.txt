@@ -1,0 +1,82 @@
+/mcp → incidentops connected · 6 tools: triage_incident, create_incident, get_active_incidents_summary, evaluate_incident_sla, check_health, search_similar_incidents
+
+>>> create_incident({"incident_id": "INC-3201", "title": "Error 502 en pasarela de pagos", "raw_text": "URGENTE: El gateway de pagos devuelve HTTP 502 Bad Gateway en cobros con tarjeta."})
+{
+  "incident_id": "INC-3201",
+  "title": "Error 502 en pasarela de pagos",
+  "status": "OPEN",
+  "created_at": "2026-12-01T17:22:33.001215",
+  "severity": "P1",
+  "component": "payments-gateway",
+  "recommended_team": "Backend-Core",
+  "duplicate_group_key": "payments-gateway:http-502",
+  "rationale": "[payments-partial-errors] Errores 502 en pagos sin evidencia de caída total: riesgo de caída.",
+  "is_duplicate": false,
+  "duplicate_of": [],
+  "duplicate_strategy": "semantic_short_circuit"
+}
+
+>>> create_incident({"incident_id": "INC-3202", "title": "Fallo al finalizar compra en checkout", "raw_text": "Los clientes reportan que no pueden completar compras con tarjeta en la tienda web desde hace 10 minutos."})
+{
+  "incident_id": "INC-3202",
+  "title": "Fallo al finalizar compra en checkout",
+  "status": "OPEN",
+  "created_at": "2026-12-01T17:22:35.425427",
+  "severity": "P2",
+  "component": "reporting-api",
+  "recommended_team": "Backend-Core",
+  "duplicate_group_key": "reporting-api:unclassified",
+  "rationale": "[unclassified] Sin señales de impacto reconocidas: requiere revisión manual.",
+  "is_duplicate": true,
+  "duplicate_of": [
+    "INC-3201"
+  ],
+  "duplicate_strategy": "langgraph_semantic_verified"
+}
+
+>>> create_incident({"incident_id": "INC-3203", "title": "Saturación de tokens JWT en Redis", "raw_text": "El gateway de pagos responde normal, pero el caché Redis de sesiones está rechazando tokens JWT por memoria llena."})
+{
+  "incident_id": "INC-3203",
+  "title": "Saturación de tokens JWT en Redis",
+  "status": "OPEN",
+  "created_at": "2026-12-01T17:22:37.165234",
+  "severity": "P2",
+  "component": "reporting-api",
+  "recommended_team": "Backend-Core",
+  "duplicate_group_key": "reporting-api:unclassified",
+  "rationale": "[unclassified] Sin señales de impacto reconocidas: requiere revisión manual.",
+  "is_duplicate": false,
+  "duplicate_of": [],
+  "duplicate_strategy": "langgraph_semantic_verified"
+}
+
+>>> search_similar_incidents({"query": "no pasan los pagos con tarjeta en checkout"})
+{
+  "total": 3,
+  "results": [
+    {
+      "incident_id": "INC-3202",
+      "title": "Fallo al finalizar compra en checkout",
+      "component": "reporting-api",
+      "status": "OPEN",
+      "similarity_score": 0.8375,
+      "snippet": "Los clientes reportan que no pueden completar compras con tarjeta en la tienda web desde hace 10 minutos."
+    },
+    {
+      "incident_id": "INC-3201",
+      "title": "Error 502 en pasarela de pagos",
+      "component": "payments-gateway",
+      "status": "OPEN",
+      "similarity_score": 0.7388,
+      "snippet": "URGENTE: El gateway de pagos devuelve HTTP 502 Bad Gateway en cobros con tarjeta."
+    },
+    {
+      "incident_id": "INC-3203",
+      "title": "Saturación de tokens JWT en Redis",
+      "component": "reporting-api",
+      "status": "OPEN",
+      "similarity_score": 0.6454,
+      "snippet": "El gateway de pagos responde normal, pero el caché Redis de sesiones está rechazando tokens JWT por memoria llena."
+    }
+  ]
+}

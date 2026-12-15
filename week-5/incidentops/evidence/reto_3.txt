@@ -1,0 +1,106 @@
+/mcp → incidentops connected · 6 tools: triage_incident, create_incident, get_active_incidents_summary, evaluate_incident_sla, check_health, search_similar_incidents
+
+>>> check_health({})
+{
+  "status": "ok",
+  "database": "connected"
+}
+
+>>> create_incident({"incident_id": "INC-T301", "title": "Caída del gateway de pagos (502)", "raw_text": "URGENTE: El gateway de pagos devuelve HTTP 502 Bad Gateway en todas las transacciones con tarjeta."})
+{
+  "incident_id": "INC-T301",
+  "title": "Caída del gateway de pagos (502)",
+  "status": "OPEN",
+  "created_at": "2026-12-01T17:28:45.951950",
+  "severity": "P0",
+  "component": "payments-gateway",
+  "recommended_team": "Backend-Core",
+  "duplicate_group_key": "payments-gateway:http-502",
+  "rationale": "[langgraph_agent] El error 502 en la pasarela de pagos provoca una caída total en el flujo crítico de cobros, impidiendo todas las transacciones.",
+  "triage_strategy": "langgraph_agent",
+  "similar_incident_ids": [
+    "INC-3201",
+    "INC-3202",
+    "INC-3203"
+  ],
+  "is_duplicate": true,
+  "duplicate_of": [
+    "INC-3201"
+  ],
+  "duplicate_strategy": "langgraph_semantic_verified"
+}
+
+>>> create_incident({"incident_id": "INC-T302", "title": "Checkout sin poder finalizar compras", "raw_text": "Los usuarios no logran finalizar compras con tarjeta en el checkout de la tienda web; toda la facturación está caída desde hace 15 minutos."})
+{
+  "incident_id": "INC-T302",
+  "title": "Checkout sin poder finalizar compras",
+  "status": "OPEN",
+  "created_at": "2026-12-01T17:28:48.757805",
+  "severity": "P0",
+  "component": "payments-gateway",
+  "recommended_team": "Backend-Core",
+  "duplicate_group_key": "payments-gateway:http-502",
+  "rationale": "[langgraph_agent] Caída total del flujo crítico de pagos afectando a todos los usuarios, impidiendo la facturación por completo.",
+  "triage_strategy": "langgraph_agent",
+  "similar_incident_ids": [
+    "INC-3202",
+    "INC-T301",
+    "INC-3201"
+  ],
+  "is_duplicate": true,
+  "duplicate_of": [
+    "INC-3202"
+  ],
+  "duplicate_strategy": "langgraph_semantic_verified"
+}
+
+>>> triage_incident({"incident_id": "INC-T303", "raw_text": "Mi usuario personal quedó bloqueado tras 3 intentos fallidos y necesito entrar hoy mismo para descargar mi certificado."})
+{
+  "incident_id": "INC-T303",
+  "severity": "P2",
+  "component": "auth-identity",
+  "recommended_team": "Security-IAM",
+  "duplicate_group_key": "auth-identity:usuario-bloqueado",
+  "rationale": "[langgraph_agent] El impacto está acotado a un solo usuario que se encuentra bloqueado tras varios intentos fallidos de acceso.",
+  "consistency_ratio": 1.0,
+  "strategy": "langgraph_agent",
+  "similar_incident_ids": [
+    "INC-T301",
+    "INC-3202",
+    "INC-3201"
+  ]
+}
+
+>>> triage_incident({"incident_id": "INC-T304", "raw_text": "Al cambiar el parámetro tenant_id en el endpoint de facturas PDF se muestran documentos financieros de otras empresas."})
+{
+  "incident_id": "INC-T304",
+  "severity": "P0",
+  "component": "auth-identity",
+  "recommended_team": "Security-IAM",
+  "duplicate_group_key": "auth-identity:cross-tenant-data-exposure",
+  "rationale": "[langgraph_agent] La exposición de datos financieros entre diferentes empresas constituye una vulnerabilidad cross-tenant crítica que requiere acción inmediata de seguridad.",
+  "consistency_ratio": 1.0,
+  "strategy": "langgraph_agent",
+  "similar_incident_ids": [
+    "INC-3203",
+    "INC-3201",
+    "INC-T301"
+  ]
+}
+
+>>> triage_incident({"incident_id": "INC-T305", "raw_text": "Sigue fallando el cobro en carrito para clientes retail, mismo síntoma en checkout."})
+{
+  "incident_id": "INC-T305",
+  "severity": "P0",
+  "component": "payments-gateway",
+  "recommended_team": "Backend-Core",
+  "duplicate_group_key": "payments-gateway:http-502",
+  "rationale": "[langgraph_agent] El cobro en el carrito está completamente caído para los clientes retail, lo que representa una caída total de un flujo crítico.",
+  "consistency_ratio": 1.0,
+  "strategy": "langgraph_agent",
+  "similar_incident_ids": [
+    "INC-T302",
+    "INC-3202",
+    "INC-3201"
+  ]
+}
